@@ -65,7 +65,7 @@ import com.riftwise.app.data.model.SkillPriorityMatrixBuilder
 import com.riftwise.app.data.model.VideoGuideLinks
 import com.riftwise.app.ui.components.HextechCard
 import com.riftwise.app.ui.components.ItemIconSlot
-import com.riftwise.app.ui.components.RuneIconBadge
+import com.riftwise.app.ui.components.RuneIconSlot
 import com.riftwise.app.ui.theme.AdvantageEmerald
 import com.riftwise.app.ui.theme.ArcaneCyan
 import com.riftwise.app.ui.theme.LocalRiftPalette
@@ -105,7 +105,7 @@ fun QuickPlayAndSkillMatrixCard(
           modifier =
             Modifier.fillMaxWidth()
               .clip(RoundedCornerShape(8.dp))
-              .background(palette.surfaceVariant.copy(alpha = 0.5f))
+              .background(palette.surfaceHigh.copy(alpha = 0.5f))
               .padding(10.dp),
           verticalAlignment = Alignment.Top,
         ) {
@@ -237,12 +237,18 @@ fun JungleClearGuideCard(
         modifier =
           Modifier.fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .background(palette.surfaceVariant.copy(alpha = 0.55f))
+            .background(palette.surfaceHigh.copy(alpha = 0.55f))
             .clickable { onInspectItem(firstItem) }
             .padding(8.dp),
         verticalAlignment = Alignment.CenterVertically,
       ) {
-        ItemIconSlot(item = firstItem, size = 38.dp)
+        ItemIconSlot(
+          item = firstItem,
+          language = lang,
+          onClick = { onInspectItem(firstItem) },
+          size = 38.dp,
+          showCost = false,
+        )
         Spacer(modifier = Modifier.width(10.dp))
         Column(modifier = Modifier.weight(1f)) {
           Text(
@@ -295,7 +301,7 @@ private fun JungleInfoBlock(label: String, body: String) {
     modifier =
       Modifier.fillMaxWidth()
         .clip(RoundedCornerShape(8.dp))
-        .background(palette.surfaceVariant.copy(alpha = 0.45f))
+        .background(palette.surfaceHigh.copy(alpha = 0.45f))
         .padding(8.dp)
   ) {
     Text(text = label, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = palette.primary)
@@ -369,7 +375,7 @@ fun SituationalSwapsCard(
           modifier =
             Modifier.fillMaxWidth()
               .clip(RoundedCornerShape(8.dp))
-              .background(palette.surfaceVariant.copy(alpha = 0.45f))
+              .background(palette.surfaceHigh.copy(alpha = 0.45f))
               .padding(8.dp)
         ) {
           Text(
@@ -381,10 +387,22 @@ fun SituationalSwapsCard(
           Spacer(modifier = Modifier.height(4.dp))
           Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (removeItem != null) {
-              ItemIconSlot(item = removeItem, size = 32.dp, onClick = { onInspectItem(removeItem) })
+              ItemIconSlot(
+                item = removeItem,
+                language = lang,
+                onClick = { onInspectItem(removeItem) },
+                size = 32.dp,
+                showCost = false,
+              )
             }
             Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(16.dp), tint = palette.textSecondary)
-            ItemIconSlot(item = putItem, size = 32.dp, onClick = { onInspectItem(putItem) })
+            ItemIconSlot(
+              item = putItem,
+              language = lang,
+              onClick = { onInspectItem(putItem) },
+              size = 32.dp,
+              showCost = false,
+            )
             Column(modifier = Modifier.weight(1f)) {
               Text(
                 text =
@@ -425,15 +443,29 @@ fun SituationalSwapsCard(
             modifier =
               Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(8.dp))
-                .background(palette.surfaceVariant.copy(alpha = 0.4f))
+                .background(palette.surfaceHigh.copy(alpha = 0.4f))
                 .clickable { onInspectRune(newR) }
                 .padding(8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
           ) {
-            if (oldR != null) RuneIconBadge(rune = oldR, size = 28.dp)
+            if (oldR != null) {
+              RuneIconSlot(
+                rune = oldR,
+                language = lang,
+                onClick = { onInspectRune(oldR) },
+                size = 28.dp,
+                showLabel = false,
+              )
+            }
             Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, modifier = Modifier.size(14.dp))
-            RuneIconBadge(rune = newR, size = 28.dp)
+            RuneIconSlot(
+              rune = newR,
+              language = lang,
+              onClick = { onInspectRune(newR) },
+              size = 28.dp,
+              showLabel = false,
+            )
             Column(modifier = Modifier.weight(1f)) {
               Text(
                 text = "${rSwap.slotLabelEn}: ${oldR?.displayName(lang) ?: rSwap.removeRuneId} → ${newR.displayName(lang)}",
@@ -522,7 +554,7 @@ private fun StatMiniCell(label: String, value: String, modifier: Modifier = Modi
     modifier =
       modifier
         .clip(RoundedCornerShape(8.dp))
-        .background(palette.surfaceVariant.copy(alpha = 0.5f))
+        .background(palette.surfaceHigh.copy(alpha = 0.5f))
         .padding(vertical = 8.dp),
     horizontalAlignment = Alignment.CenterHorizontally,
   ) {
@@ -580,7 +612,7 @@ fun ChampionPatchHistoryCard(
             modifier =
               Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(8.dp))
-                .background(palette.surfaceVariant.copy(alpha = 0.5f))
+                .background(palette.surfaceHigh.copy(alpha = 0.5f))
                 .clickable { selected = entry }
                 .padding(10.dp)
                 .testTag("patch_history_item_$idx"),
@@ -636,7 +668,7 @@ fun ChampionPatchHistoryCard(
             color = palette.primary,
           )
           Surface(
-            color = palette.surfaceVariant.copy(alpha = 0.65f),
+            color = palette.surfaceHigh.copy(alpha = 0.65f),
             shape = RoundedCornerShape(8.dp),
             modifier = Modifier.fillMaxWidth(),
           ) {
@@ -696,7 +728,7 @@ fun ChampionVideoGuidesCard(champion: ChampionData, lang: AppLanguage) {
           modifier =
             Modifier.fillMaxWidth()
               .clip(RoundedCornerShape(8.dp))
-              .background(palette.surfaceVariant.copy(alpha = 0.5f))
+              .background(palette.surfaceHigh.copy(alpha = 0.5f))
               .clickable {
                 runCatching {
                   context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(link.url)))

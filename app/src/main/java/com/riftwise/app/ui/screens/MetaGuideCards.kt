@@ -63,7 +63,7 @@ fun ObjectiveTimersCard(lang: AppLanguage, modifier: Modifier = Modifier) {
           modifier =
             Modifier.fillMaxWidth()
               .clip(RoundedCornerShape(8.dp))
-              .background(palette.surfaceVariant.copy(alpha = 0.5f))
+              .background(palette.surfaceHigh.copy(alpha = 0.5f))
               .padding(8.dp)
         ) {
           Row(
@@ -131,7 +131,7 @@ fun PatchRoadmapCard(lang: AppLanguage, modifier: Modifier = Modifier) {
           modifier =
             Modifier.fillMaxWidth()
               .clip(RoundedCornerShape(8.dp))
-              .background(palette.surfaceVariant.copy(alpha = 0.5f))
+              .background(palette.surfaceHigh.copy(alpha = 0.5f))
               .padding(10.dp),
           verticalAlignment = Alignment.CenterVertically,
         ) {
