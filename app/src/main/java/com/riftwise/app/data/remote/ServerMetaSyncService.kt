@@ -118,10 +118,18 @@ object ServerMetaSyncParser {
     return CnMetaSyncOutput(patchVersionHint = patchHint, updates = patches)
   }
 
+  /** Composite score balancing normalized Win Rate (~70%) and Pick+Ban Presence (~30%). */
+  fun computeCompositeScore(wr: Double, pr: Double, br: Double): Double {
+    val wrComponent = (wr - 48.0) * 1.8
+    val presence = pr + (br * 0.55)
+    val presenceComponent = presence * 0.35
+    return round1(wrComponent + presenceComponent)
+  }
+
   private fun deriveTierRank(wr: Double, pr: Double, br: Double): TierRank {
-    val score = (wr - 48.0) * 1.7 + (pr * 0.45) + (br * 0.22)
+    val score = computeCompositeScore(wr, pr, br)
     return when {
-      score >= 12.0 || (wr >= 52.5 && pr >= 8.0) -> TierRank.S_PLUS
+      score >= 12.0 || (wr >= 52.5 && (pr + br) >= 12.0) -> TierRank.S_PLUS
       score >= 7.0 || wr >= 51.2 -> TierRank.S
       score >= 2.5 -> TierRank.A
       else -> TierRank.B

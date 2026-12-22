@@ -11,8 +11,10 @@
 - **ความหมายของแต่ละ Issue ที่ระบบเปิดอัตโนมัติ:**
   - `Daily stats pack failed validation`: แพ็กที่สร้างใหม่ไม่ผ่านการตรวจ `tools/validate_pack.py` (เช่น ลายเซ็นไม่ตรง, sha256 ไม่ตรง, ไฟล์ใหญ่เกิน, ค่า rate นอกช่วง 0–100, จำนวนแชมเปียนลดลง >30%, หรือ `packVersion` ไม่เพิ่มขึ้น) ระบบจะ **หยุดทันทีและไม่ push** — ให้เปิดดู log ท้าย Issue เพื่อแก้ไขต้นเหตุก่อนรันใหม่
   - `New Wild Rift patch <patch> detected`: พบแพตช์ทางการใหม่บนเว็บ Riot ที่ยังไม่มีใน `patches.json` — ให้มนุษย์อัปเดต `patches.json` และ `tools/overrides/riot_official.json` ใน repo `yooyoo78/Drakewise` แล้วค่อยสั่งรัน **Daily Stats Pack** ด้วยตนเอง
-- Secrets ที่ต้องเพิ่มใน repo นี้: `PACK_SIGNING_KEY_PEM` (วางไฟล์ PEM คีย์ส่วนตัวทั้งไฟล์) และ `DATA_REPOS_TOKEN` (fine-grained PAT อ่านอย่างเดียว ของ Drakewise + wildrift-scraper-private)
-- กฎ: ห้ามแตะ `secret.txt` • ถ้าขั้นใดล้มเหลวให้หยุด ไม่ push (fail closed) • ห้ามใช้ข้อมูล wrmeta.net • ข้อมูลทางการของ Riot ทับข้อมูลชุมชนเสมอ (ทำเป็นขั้นสุดท้าย) • ให้เครดิต WrTrueMeta • ห้าม commit คีย์ส่วนตัว/โทเคน
+> **⚠️ สถานะปัจจุบัน (อัปเดต v1.4.0):** repo `yooyoo78/wildrift-scraper-private` ถูกลบออกแล้ว และ **Workflow ปัจจุบันทั้งหมด (`daily-stats.yml`, `patch-watch.yml`) ไม่ได้พึ่งพา repo นี้อีกต่อไป** โดยเปลี่ยนมาใช้ `tools/sync_standalone_pack.py` และ `tools/check_riot_patch.py` แบบ standalone แทน เอกสารด้านล่างและสคริปต์เก่า (`build_drakewise.sh`, `build_wrai.sh`, `build_wrai_pack.py`, `import_wrtruemeta.py`) คงไว้เพื่ออ้างอิงประวัติเท่านั้น
+
+- Secrets ที่ต้องเพิ่มใน repo นี้ (เฉพาะสคริปต์ legacy หากใช้งาน): `PACK_SIGNING_KEY_PEM` (วางไฟล์ PEM คีย์ส่วนตัวทั้งไฟล์) และ `DATA_REPOS_TOKEN` (fine-grained PAT อ่านอย่างเดียว)
+- กฎ: ห้ามแตะ `secret.txt` • ถ้าขั้นใดล้มเหลวให้หยุด ไม่ push (fail closed) • ห้ามใช้ข้อมูล wrmeta.net • ข้อมูลทางการของ Riot ทับข้อมูลชุมชนเสมอ (ทำเป็นขั้นสุดท้าย) • ห้าม commit คีย์ส่วนตัว/โทเคน
 
 ---
 

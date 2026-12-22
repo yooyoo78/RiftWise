@@ -53,11 +53,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.riftwise.app.data.model.AbilityTipResolver
 import com.riftwise.app.data.model.AppLanguage
 import com.riftwise.app.data.model.ChampionData
+import com.riftwise.app.data.model.ChampionPatchHistoryHelper
 import com.riftwise.app.data.model.CustomBuildData
 import com.riftwise.app.data.model.IconSizePreset
 import com.riftwise.app.data.model.Lane
+import com.riftwise.app.data.model.PatchNoteData
 import com.riftwise.app.data.model.tier3BootUpgradeId
 import com.riftwise.app.data.remote.DDragonIconResolver
 import com.riftwise.app.ui.components.AbilityIconBadge
@@ -94,6 +97,7 @@ fun ChampionDetailScreen(
   onDeleteCustomBuild: (Long) -> Unit,
   onAnalyze1v5: (String, Lane) -> Unit,
   onOpenChampionDetail: (String) -> Unit = {},
+  patchNotes: List<PatchNoteData> = emptyList(),
   onBack: () -> Unit,
 ) {
   BackHandler(onBack = onBack)
@@ -320,7 +324,33 @@ fun ChampionDetailScreen(
                 }
               }
             }
+            if (champion.abilities.isNotEmpty()) {
+              Spacer(modifier = Modifier.height(8.dp))
+              Column(
+                modifier = Modifier.fillMaxWidth().testTag("detail_ability_tips_section"),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+              ) {
+                champion.abilities.forEach { ab ->
+                  val tip = AbilityTipResolver.tipFor(champion, ab, lang)
+                  Text(
+                    text = "• ${ab.slot}: $tip",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = palette.textSecondary,
+                  )
+                }
+              }
+            }
           }
+        }
+
+        // A3 — Quick Play 3-Step Card & Lv.1–15 Skill Priority Matrix
+        item {
+          QuickPlayAndSkillMatrixCard(
+            champion = champion,
+            lane = selectedLane,
+            skillOrder = laneLoadout.skillOrder,
+            lang = lang,
+          )
         }
 
         // Basic - Hard Combo Playbook
@@ -558,6 +588,51 @@ fun ChampionDetailScreen(
             }
           }
         }
+
+        // B3 (Special) — Jungle Clear, Camp Combo, First Item & 3-Phase Pathing
+        if (selectedLane == Lane.JUNGLE) {
+          item {
+            JungleClearGuideCard(
+              champion = champion,
+              laneLoadout = laneLoadout,
+              itemMap = state.itemsById,
+              lang = lang,
+              onInspectItem = { miniInspectTarget = MiniInspectTarget.Item(it) },
+            )
+          }
+        }
+
+        // A2 — Situational Item & Rune Swaps ("Replace X → Y")
+        item {
+          SituationalSwapsCard(
+            champion = champion,
+            laneLoadout = laneLoadout,
+            itemMap = state.itemsById,
+            runeMap = state.runesById,
+            lang = lang,
+            onInspectItem = { miniInspectTarget = MiniInspectTarget.Item(it) },
+            onInspectRune = { miniInspectTarget = MiniInspectTarget.Rune(it) },
+          )
+        }
+
+        // B4 — Base Stats Lv.1 vs Lv.15
+        item { BaseStatsToggleCard(champion = champion, lang = lang) }
+
+        // A4 — Champion Patch History (Tap for full text box dialog)
+        item {
+          val champHistory =
+            remember(champion.id, patchNotes) {
+              ChampionPatchHistoryHelper.historyFor(champion, patchNotes)
+            }
+          ChampionPatchHistoryCard(
+            items = champHistory,
+            championName = champion.displayName(lang),
+            lang = lang,
+          )
+        }
+
+        // C4 — Curated Video Guide Links (featuring youtube.com/@lolegacy)
+        item { ChampionVideoGuidesCard(champion = champion, lang = lang) }
 
         // 3-Phase Game Plan Card
         item { ChampionGamePlanCard(champion = champion, lang = lang) }

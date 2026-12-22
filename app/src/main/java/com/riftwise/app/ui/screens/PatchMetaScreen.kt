@@ -319,6 +319,12 @@ fun PatchMetaScreen(
           }
         }
 
+        // C1 — Map & Objective Timers Cheat Sheet
+        item { ObjectiveTimersCard(lang = lang) }
+
+        // C2 — Upcoming Patch Roadmap & Countdown
+        item { PatchRoadmapCard(lang = lang) }
+
         // 4. Detail Launcher: Manual JSON Import & Integrity Tools
         item {
           HextechCard(

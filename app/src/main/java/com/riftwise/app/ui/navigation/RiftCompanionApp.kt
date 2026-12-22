@@ -671,6 +671,7 @@ fun RiftCompanionApp(appContainer: AppContainer) {
                     onOpenChampionDetail = { id ->
                       navController.navigate(NavRoutes.championDetail(id))
                     },
+                    patchNotes = homeState.allPatchNotes,
                     onBack = { navController.popBackStack() },
                   )
                 }

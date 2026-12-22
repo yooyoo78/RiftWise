@@ -9,9 +9,17 @@
 
 ---
 
-## 📌 เวอร์ชันปัจจุบัน: v1.3.5 (versionCode 11)
+## 📌 เวอร์ชันปัจจุบัน: v1.4.0 (versionCode 12)
 * **เป้าหมายข้อมูลเกม:** Wild Rift Official Patch 7.3h
 * **ความต้องการระบบ:** Android 8.0 (API Level 26) ขึ้นไป, แนะนำ Android 10+
+
+### 📋 บันทึกการอัปเดตเวอร์ชัน v1.4.0 (Release Checklist)
+- [x] feat(guide): add A1 per-ability pro tips, A2 explicit item/rune swaps, A3 quick play 3-step & Lv.1–15 skill matrix
+- [x] feat(guide): add A4 champion patch history with tappable full-content text dialog
+- [x] feat(jungle): add B3 tailored Jungle Clear Route, camp-clear combo, first item & 3-phase pathing guide
+- [x] feat(meta): add B2 composite WR + Presence tier score, B4 Lv.1/Lv.15 base stats toggle, C1 objective timers & C2 patch roadmap
+- [x] feat(video): add C4 curated YouTube combo links featuring youtube.com/@lolegacy
+- [x] docs(ci): mark removed yooyoo78/wildrift-scraper-private as deprecated in AUTOMATION.md
 
 ### 📋 บันทึกการอัปเดตเวอร์ชัน v1.3.5 (Release Checklist)
 - [x] chore(gradle): upgrade Gradle wrapper from 9.3.1 to 9.9.4

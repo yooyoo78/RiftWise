@@ -180,6 +180,21 @@ fun AnalyzerScreen(
                 )
               }
             }
+            if (state.selectedLane == com.riftwise.app.data.model.Lane.JUNGLE && state.selectedChampion != null) {
+              item {
+                val myChamp = state.selectedChampion
+                val jgLoadout = remember(myChamp.id, state.selectedLane) {
+                  myChamp.resolveForLane(com.riftwise.app.data.model.Lane.JUNGLE)
+                }
+                JungleClearGuideCard(
+                  champion = myChamp,
+                  laneLoadout = jgLoadout,
+                  itemMap = state.itemsById,
+                  lang = lang,
+                  onInspectItem = { miniInspectTarget = MiniInspectTarget.Item(it) },
+                )
+              }
+            }
             item { ThreatProfileCard(profile = state.threatProfile, lang = lang) }
             item {
               Text(text = strings.matchupVerdictTitle, style = MaterialTheme.typography.titleMedium)
