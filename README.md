@@ -1,7 +1,7 @@
 # RiftWise
 
 [![Android CI](https://github.com/yooyoo78/RiftWise/actions/workflows/android-ci.yml/badge.svg)](https://github.com/yooyoo78/RiftWise/actions/workflows/android-ci.yml)
-[![Release Signed APK](https://github.com/yooyoo78/RiftWise/actions/workflows/release-signed.yml/badge.svg)](https://github.com/yooyoo78/RiftWise/actions/workflows/release-signed.yml)
+[![Release Signed APK](https://github.com/yooyoo78/RiftWise/actions/workflows/release-signed.yml/badge.svg?event=push)](https://github.com/yooyoo78/RiftWise/actions/workflows/release-signed.yml)
 [![Daily Stats Pack](https://github.com/yooyoo78/RiftWise/actions/workflows/daily-stats.yml/badge.svg)](https://github.com/yooyoo78/RiftWise/actions/workflows/daily-stats.yml)
 [![Patch Watch](https://github.com/yooyoo78/RiftWise/actions/workflows/patch-watch.yml/badge.svg)](https://github.com/yooyoo78/RiftWise/actions/workflows/patch-watch.yml)
 
