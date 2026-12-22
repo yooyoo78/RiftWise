@@ -90,7 +90,7 @@ class ChampionGuideKnowledgeTest {
       latePlanTh = "แผนท้ายเกม",
       patchVersion = "7.3h",
       lastUpdated = "2026-12-20",
-      sourceType = DataSourceType.LOCAL_SEED,
+      sourceType = DataSourceType.OFFICIAL_PATCH_NOTES,
     )
 
   @Test
