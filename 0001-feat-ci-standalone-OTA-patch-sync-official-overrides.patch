@@ -1,0 +1,750 @@
+From 8a360e1671a934349c5acfac4ed81f6239bd4ad9 Mon Sep 17 00:00:00 2001
+From: yooyoo78 <174054494+yooyoo78@users.noreply.github.com>
+Date: Sat, 26 Dec 2026 00:26:50 +0000
+Subject: [PATCH] feat(ci): standalone OTA patch sync, official overrides,
+ signing & auto-close issue
+
+---
+ .github/workflows/daily-stats.yml             |  94 ++++--
+ .github/workflows/patch-watch.yml             |   4 +-
+ .../com/riftwise/app/EngineModuleUnitTests.kt |   8 +-
+ docs/AUTOMATION.md                            |  10 +-
+ tools/build_standalone_pack.py                | 275 ++++++++++++++++++
+ tools/check_riot_patch.py                     |   4 +-
+ tools/sync_riot_official.py                   | 186 ++++++++++++
+ tools/sync_riot_patch.py                      |   2 +-
+ tools/sync_standalone_pack.py                 |   2 +-
+ 9 files changed, 550 insertions(+), 35 deletions(-)
+ create mode 100644 tools/build_standalone_pack.py
+ create mode 100644 tools/sync_riot_official.py
+
+diff --git a/.github/workflows/daily-stats.yml b/.github/workflows/daily-stats.yml
+index 8c50507..6c7b25e 100644
+--- a/.github/workflows/daily-stats.yml
++++ b/.github/workflows/daily-stats.yml
+@@ -10,7 +10,7 @@ on:
+         required: false
+         default: ''
+       force_update:
+-        description: 'Force re-sync even if version is equal'
++        description: 'Force rebuild/re-sign even if content is unchanged'
+         required: false
+         type: boolean
+         default: false
+@@ -40,57 +40,107 @@ jobs:
+       - name: Install Python dependencies
+         run: pip install -r tools/requirements.txt
+ 
+-      - name: Validate local pack structure
++      - name: Validate existing local pack
+         run: |
+           python3 tools/validate_pack.py --wrai data-pack/wrai
+ 
+-      - name: Sync latest verified OTA data pack
+-        id: sync_pack
++      - name: Update patches.json from official Riot patch notes
+         env:
++          FORCE_PATCH: ${{ github.event.inputs.force_patch || '' }}
++        run: |
++          set -euo pipefail
++          EXTRA_ARGS=""
++          if [ -n "$FORCE_PATCH" ]; then
++            EXTRA_ARGS="--force-patch $FORCE_PATCH"
++          fi
++          python3 tools/sync_riot_patch.py --drakewise-data data-pack/core --root-patches data-pack/core/patches.json $EXTRA_ARGS
++
++      - name: Update riot_official.json from official Riot champion pages
++        run: |
++          set -euo pipefail
++          OUT=$(python3 tools/sync_riot_official.py)
++          echo "Official override sync output: $OUT"
++
++      - name: Detect metadata changes
++        id: meta_diff
++        run: |
++          set -euo pipefail
++          if git diff --quiet -- data-pack/core/patches.json tools/overrides/riot_official.json; then
++            echo "changed=false" >> "$GITHUB_OUTPUT"
++          else
++            echo "changed=true" >> "$GITHUB_OUTPUT"
++          fi
++
++      - name: Build and sign standalone OTA pack
++        id: build_pack
++        env:
++          PACK_SIGNING_KEY_PEM: ${{ secrets.PACK_SIGNING_KEY_PEM }}
+           FORCE_UPDATE: ${{ github.event.inputs.force_update || 'false' }}
+         run: |
+           set -euo pipefail
++          if [ -z "${PACK_SIGNING_KEY_PEM:-}" ]; then
++            echo "::error::PACK_SIGNING_KEY_PEM secret is not set in RiftWise repository secrets. Failing closed so unsigned packs are never published."
++            exit 1
++          fi
++
++          set +x
++          umask 077
++          KEYF="$RUNNER_TEMP/pack_key.pem"
++          trap 'rm -f "$KEYF"' EXIT
++          printf '%s\n' "$PACK_SIGNING_KEY_PEM" > "$KEYF"
++          openssl pkey -in "$KEYF" -pubout | diff - tools/pack_public_key.pem
++
+           EXTRA_ARGS=""
+           if [ "$FORCE_UPDATE" = "true" ]; then
+             EXTRA_ARGS="--force"
+           fi
+-          OUT=$(python3 tools/sync_standalone_pack.py $EXTRA_ARGS)
+-          echo "sync_output=$OUT" >> $GITHUB_OUTPUT
+-          echo "Sync output: $OUT"
++          TODAY=$(TZ=Asia/Bangkok date +%F)
++          OUT=$(python3 tools/build_standalone_pack.py --key-file "$KEYF" --date "$TODAY" $EXTRA_ARGS)
++          echo "Build output: $OUT"
+           UPDATED=$(python3 -c 'import json,sys; print("true" if json.loads(sys.argv[1]).get("updated") else "false")' "$OUT")
+-          echo "updated=$UPDATED" >> $GITHUB_OUTPUT
++          echo "updated=$UPDATED" >> "$GITHUB_OUTPUT"
+           if [ "$UPDATED" = "true" ]; then
+             NEW_VER=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get("newVersion", ""))' "$OUT")
+             NEW_PATCH=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get("newPatch", ""))' "$OUT")
+-            echo "new_version=$NEW_VER" >> $GITHUB_OUTPUT
+-            echo "new_patch=$NEW_PATCH" >> $GITHUB_OUTPUT
++            echo "new_version=$NEW_VER" >> "$GITHUB_OUTPUT"
++            echo "new_patch=$NEW_PATCH" >> "$GITHUB_OUTPUT"
+           fi
+ 
+-      - name: Validate updated pack before commit
+-        if: steps.sync_pack.outputs.updated == 'true'
++      - name: Validate signed pack before commit
++        if: steps.build_pack.outputs.updated == 'true'
+         run: |
+           python3 tools/validate_pack.py --wrai data-pack/wrai
+ 
+-      - name: Commit and push updated packs
+-        if: steps.sync_pack.outputs.updated == 'true'
++      - name: Commit and push updated data files
++        if: steps.build_pack.outputs.updated == 'true' || steps.meta_diff.outputs.changed == 'true'
+         env:
+-          NEW_VER: ${{ steps.sync_pack.outputs.new_version }}
+-          NEW_PATCH: ${{ steps.sync_pack.outputs.new_patch }}
++          PACK_UPDATED: ${{ steps.build_pack.outputs.updated }}
++          NEW_VER: ${{ steps.build_pack.outputs.new_version }}
++          NEW_PATCH: ${{ steps.build_pack.outputs.new_patch }}
+         run: |
+           set -euo pipefail
+           git config user.name "github-actions[bot]"
+           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+-          git add data-pack/wrai/manifest.json data-pack/wrai/patch_pack.json app/src/main/assets/data/patch_pack.json
+-          git commit -m "chore(data): sync signed OTA pack #$NEW_VER (Patch $NEW_PATCH)"
++          git add data-pack/core/patches.json tools/overrides/riot_official.json data-pack/wrai/manifest.json data-pack/wrai/patch_pack.json app/src/main/assets/data/patch_pack.json
++          if git diff --cached --quiet; then
++            echo "No staged changes to commit."
++            exit 0
++          fi
++          if [ "$PACK_UPDATED" = "true" ]; then
++            MSG="chore(data): standalone signed OTA pack #$NEW_VER (Patch $NEW_PATCH)"
++          else
++            MSG="chore(data): sync Riot patch metadata and official overrides"
++          fi
++          git commit -m "$MSG"
+           git pull --rebase origin main
+           git push origin HEAD:main
+ 
+       - name: Auto-close tracking issue if open
+-        if: steps.sync_pack.outputs.updated == 'true'
++        if: steps.build_pack.outputs.updated == 'true'
+         env:
+           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+-          NEW_PATCH: ${{ steps.sync_pack.outputs.new_patch }}
+-          NEW_VER: ${{ steps.sync_pack.outputs.new_version }}
++          NEW_PATCH: ${{ steps.build_pack.outputs.new_patch }}
++          NEW_VER: ${{ steps.build_pack.outputs.new_version }}
+         run: |
+           set -euo pipefail
+           if [ -n "$NEW_PATCH" ]; then
+@@ -103,7 +153,7 @@ jobs:
+           print(match)
+           ' "$ISSUE_TITLE")
+             if [ -n "$ISSUE_NUM" ]; then
+-              gh issue comment "$ISSUE_NUM" --body "✅ Patch **$NEW_PATCH** (OTA Pack #$NEW_VER) has been verified and synced to main. Closing tracking issue."
++              gh issue comment "$ISSUE_NUM" --body "✅ Patch **$NEW_PATCH** (standalone signed OTA Pack #$NEW_VER) has been synced, verified, and pushed to \`main\`. Closing tracking issue."
+               gh issue close "$ISSUE_NUM"
+               echo "Closed issue #$ISSUE_NUM for patch $NEW_PATCH"
+             fi
+diff --git a/.github/workflows/patch-watch.yml b/.github/workflows/patch-watch.yml
+index ed82dd4..19dd08c 100644
+--- a/.github/workflows/patch-watch.yml
++++ b/.github/workflows/patch-watch.yml
+@@ -69,8 +69,8 @@ jobs:
+               - **Riot Link:** {d.get("url", "")}
+ 
+               ### Automated Actions
+-              - Triggering `Daily Stats Pack` workflow to check and sync updated data pack for Patch {d.get("patch", "")}.
+-              - This issue will track the OTA pack release status.
++              - Triggering `Daily Stats Pack` workflow to update `patches.json`, `riot_official.json`, and sign the standalone OTA pack for Patch {d.get("patch", "")}.
++              - Once synced and validated on `main`, this issue will close automatically.
+               """))
+           PYEOF
+             )
+diff --git a/app/src/test/java/com/riftwise/app/EngineModuleUnitTests.kt b/app/src/test/java/com/riftwise/app/EngineModuleUnitTests.kt
+index c12c2c4..e013d98 100644
+--- a/app/src/test/java/com/riftwise/app/EngineModuleUnitTests.kt
++++ b/app/src/test/java/com/riftwise/app/EngineModuleUnitTests.kt
+@@ -1295,11 +1295,11 @@ class EngineModuleUnitTests {
+     }
+ 
+   @Test
+-  fun `OTA raw pack source resolves wr-patch wrai files and compares packVersion`() {
+-    val manifestUrl = OtaPatchRepository.rawManifestUrl("yooyoo78/wr-patch")
+-    assertEquals("https://raw.githubusercontent.com/yooyoo78/wr-patch/main/data-pack/wrai/manifest.json", manifestUrl)
++  fun `OTA raw pack source resolves RiftWise wrai files and compares packVersion`() {
++    val manifestUrl = OtaPatchRepository.rawManifestUrl("yooyoo78/RiftWise")
++    assertEquals("https://raw.githubusercontent.com/yooyoo78/RiftWise/main/data-pack/wrai/manifest.json", manifestUrl)
+     assertEquals(
+-      "https://raw.githubusercontent.com/yooyoo78/wr-patch/main/data-pack/wrai/patch_pack.json",
++      "https://raw.githubusercontent.com/yooyoo78/RiftWise/main/data-pack/wrai/patch_pack.json",
+       OtaPatchRepository.resolvePackUrl(manifestUrl, "patch_pack.json"),
+     )
+     assertEquals(null, OtaPatchRepository.resolvePackUrl(manifestUrl, "http://evil.example/p.json"))
+diff --git a/docs/AUTOMATION.md b/docs/AUTOMATION.md
+index 554598e..fd754e1 100644
+--- a/docs/AUTOMATION.md
++++ b/docs/AUTOMATION.md
+@@ -11,9 +11,13 @@
+ - **ความหมายของแต่ละ Issue ที่ระบบเปิดอัตโนมัติ:**
+   - `Daily stats pack failed validation`: แพ็กที่สร้างใหม่ไม่ผ่านการตรวจ `tools/validate_pack.py` (เช่น ลายเซ็นไม่ตรง, sha256 ไม่ตรง, ไฟล์ใหญ่เกิน, ค่า rate นอกช่วง 0–100, จำนวนแชมเปียนลดลง >30%, หรือ `packVersion` ไม่เพิ่มขึ้น) ระบบจะ **หยุดทันทีและไม่ push** — ให้เปิดดู log ท้าย Issue เพื่อแก้ไขต้นเหตุก่อนรันใหม่
+   - `New Wild Rift patch <patch> detected`: พบแพตช์ทางการใหม่บนเว็บ Riot ที่ยังไม่มีใน `patches.json` — ให้มนุษย์อัปเดต `patches.json` และ `tools/overrides/riot_official.json` ใน repo `yooyoo78/Drakewise` แล้วค่อยสั่งรัน **Daily Stats Pack** ด้วยตนเอง
+-> **⚠️ สถานะปัจจุบัน (อัปเดต v1.4.0):** repo `yooyoo78/wildrift-scraper-private` ถูกลบออกแล้ว และ **Workflow ปัจจุบันทั้งหมด (`daily-stats.yml`, `patch-watch.yml`) ไม่ได้พึ่งพา repo นี้อีกต่อไป** โดยเปลี่ยนมาใช้ `tools/sync_standalone_pack.py` และ `tools/check_riot_patch.py` แบบ standalone แทน เอกสารด้านล่างและสคริปต์เก่า (`build_drakewise.sh`, `build_wrai.sh`, `build_wrai_pack.py`, `import_wrtruemeta.py`) คงไว้เพื่ออ้างอิงประวัติเท่านั้น
+-
+-- Secrets ที่ต้องเพิ่มใน repo นี้ (เฉพาะสคริปต์ legacy หากใช้งาน): `PACK_SIGNING_KEY_PEM` (วางไฟล์ PEM คีย์ส่วนตัวทั้งไฟล์) และ `DATA_REPOS_TOKEN` (fine-grained PAT อ่านอย่างเดียว)
++> **✅ สถานะปัจจุบัน (Standalone Mode):** `RiftWise` ไม่พึ่งพาทั้ง `yooyoo78/wildrift-scraper-private` และ `yooyoo78/wr-patch` แล้ว โดย Workflow (`daily-stats.yml`, `patch-watch.yml`) ทำงานจบใน repo นี้ทั้งหมด:
++> 1. `tools/sync_riot_patch.py` อัปเดต `data-pack/core/patches.json` จากประกาศ Riot ทางการ
++> 2. `tools/sync_riot_official.py` อัปเดต `tools/overrides/riot_official.json` จากหน้าแชมเปียน Riot (ไม่ทับค่าที่แก้เอง)
++> 3. `tools/build_standalone_pack.py` สร้างและเซ็น `data-pack/wrai/{manifest.json,patch_pack.json}` (+ คัดลอกไปยัง `app/src/main/assets/data/patch_pack.json`) โดยใช้ secret **`PACK_SIGNING_KEY_PEM`** และตรวจสอบกับ `tools/pack_public_key.pem` (fail closed ถ้าไม่มีหรือคีย์ไม่ตรง)
++> 4. `tools/validate_pack.py` ตรวจลายเซ็นและ SHA-256 ก่อน commit/push และ **ปิด Issue `New Wild Rift patch <patch> detected` ให้อัตโนมัติ**
++>
++> **Secret ที่ต้องตั้งใน Settings → Secrets and variables → Actions ของ `yooyoo78/RiftWise`:** `PACK_SIGNING_KEY_PEM` (ECDSA P-256 private key PEM ที่คู่กับ `tools/pack_public_key.pem`). เอกสารด้านล่างและสคริปต์เก่า (`build_drakewise.sh`, `build_wrai.sh`, `build_wrai_pack.py`, `import_wrtruemeta.py`, `sync_standalone_pack.py`) คงไว้เพื่ออ้างอิงประวัติเท่านั้น
+ - กฎ: ห้ามแตะ `secret.txt` • ถ้าขั้นใดล้มเหลวให้หยุด ไม่ push (fail closed) • ห้ามใช้ข้อมูล wrmeta.net • ข้อมูลทางการของ Riot ทับข้อมูลชุมชนเสมอ (ทำเป็นขั้นสุดท้าย) • ห้าม commit คีย์ส่วนตัว/โทเคน
+ 
+ ---
+diff --git a/tools/build_standalone_pack.py b/tools/build_standalone_pack.py
+new file mode 100644
+index 0000000..9d140af
+--- /dev/null
++++ b/tools/build_standalone_pack.py
+@@ -0,0 +1,275 @@
++#!/usr/bin/env python3
++"""Build and sign RiftWise standalone OTA data pack inside this repository.
++
++Usage:
++  python3 tools/build_standalone_pack.py --key-file /path/to/pack_key.pem
++                                         [--core-dir data-pack/core]
++                                         [--wrai-dir data-pack/wrai]
++                                         [--overrides tools/overrides/riot_official.json]
++                                         [--assets-dest app/src/main/assets/data/patch_pack.json]
++                                         [--pubkey tools/pack_public_key.pem]
++                                         [--date YYYY-MM-DD]
++                                         [--force]
++
++Reads data-pack/core/patches.json and tools/overrides/riot_official.json, updates
++data-pack/wrai/patch_pack.json in place without depending on any external repo
++(such as yooyoo78/wr-patch), increments packVersion only when content changes
++(or when --force is passed), signs with ECDSA P-256/SHA-256 via openssl, writes
++data-pack/wrai/manifest.json, and copies the pack into app assets.
++"""
++import argparse
++import base64
++import copy
++import datetime
++import hashlib
++import json
++import os
++import re
++import shutil
++import subprocess
++import sys
++import tempfile
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.dirname(HERE)
++
++
++def patch_sort_key(version):
++    m = re.fullmatch(r"(\d+)\.(\d+)([a-z]?)", str(version or "").strip())
++    return (int(m.group(1)), int(m.group(2)), m.group(3)) if m else (-1, -1, "")
++
++
++def load_json(path):
++    with open(path, encoding="utf-8") as f:
++        return json.load(f)
++
++
++def save_json(path, doc):
++    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
++    with open(path, "w", encoding="utf-8") as f:
++        json.dump(doc, f, ensure_ascii=False, indent=2)
++        f.write("\n")
++
++
++def slugify(name):
++    return re.sub(r"[^a-z0-9]+", "", str(name or "").lower())
++
++
++def verify_keypair(key_file, pubkey_file):
++    if not key_file or not os.path.isfile(key_file):
++        raise RuntimeError(f"Signing key file not found: {key_file}")
++    if not os.path.isfile(pubkey_file):
++        raise RuntimeError(f"Public key file not found: {pubkey_file}")
++    derived = subprocess.run(
++        ["openssl", "pkey", "-in", key_file, "-pubout"],
++        capture_output=True,
++        text=True,
++    )
++    if derived.returncode != 0:
++        raise RuntimeError(f"Failed to derive public key from signing key: {derived.stderr.strip()}")
++    expected = open(pubkey_file, encoding="utf-8").read().strip()
++    if derived.stdout.strip() != expected:
++        raise RuntimeError("Signing private key does not match tools/pack_public_key.pem")
++
++
++def sign_bytes(data, key_file):
++    with tempfile.TemporaryDirectory() as tmp:
++        data_path = os.path.join(tmp, "payload.bin")
++        sig_path = os.path.join(tmp, "sig.der")
++        with open(data_path, "wb") as f:
++            f.write(data)
++        r = subprocess.run(
++            ["openssl", "dgst", "-sha256", "-sign", key_file, "-out", sig_path, data_path],
++            capture_output=True,
++            text=True,
++        )
++        if r.returncode != 0:
++            raise RuntimeError(f"openssl signing failed: {r.stderr.strip()}")
++        return base64.b64encode(open(sig_path, "rb").read()).decode("ascii")
++
++
++def merge_patch_notes(existing_notes, core_patches):
++    by_ver = {}
++    order = []
++    for item in existing_notes or []:
++        ver = str(item.get("version", "")).strip()
++        if ver and ver not in by_ver:
++            by_ver[ver] = copy.deepcopy(item)
++            order.append(ver)
++
++    added_versions = []
++    for item in core_patches or []:
++        ver = str(item.get("version", "")).strip()
++        if not ver:
++            continue
++        if ver not in by_ver:
++            entry = {
++                "version": ver,
++                "releaseDate": item.get("releaseDate", ""),
++                "headlineEn": item.get("headlineEn", f"Patch {ver}"),
++                "headlineTh": item.get("headlineTh", f"แพตช์ {ver}"),
++                "summaryEn": item.get("summaryEn", ""),
++                "summaryTh": item.get("summaryTh", ""),
++                "sourceLabel": item.get("sourceLabel", f"Official Wild Rift Patch {ver} Notes"),
++                "isActive": False,
++                "changes": copy.deepcopy(item.get("changes", [])),
++            }
++            by_ver[ver] = entry
++            order.append(ver)
++            added_versions.append(ver)
++
++    sorted_vers = sorted(by_ver.keys(), key=patch_sort_key, reverse=True)
++    newest_ver = sorted_vers[0] if sorted_vers else ""
++    merged = []
++    for ver in sorted_vers:
++        entry = by_ver[ver]
++        entry["isActive"] = ver == newest_ver
++        merged.append(entry)
++    return merged, newest_ver, added_versions
++
++
++def apply_riot_overrides(champions, overrides_doc):
++    ov_champs = (overrides_doc or {}).get("champions", {})
++    if not isinstance(ov_champs, dict) or not ov_champs:
++        return 0
++    touched = 0
++    for champ in champions or []:
++        if not isinstance(champ, dict):
++            continue
++        slug = slugify(champ.get("id") or champ.get("key") or champ.get("name") or champ.get("nameEn"))
++        ov = ov_champs.get(slug)
++        if not isinstance(ov, dict):
++            continue
++        changed = False
++        if "roles" in ov and isinstance(champ.get("roles"), list) and champ.get("roles") != ov["roles"]:
++            champ["roles"] = copy.deepcopy(ov["roles"])
++            changed = True
++        if "difficulty" in ov and "difficulty" in champ and champ.get("difficulty") != ov["difficulty"]:
++            champ["difficulty"] = ov["difficulty"]
++            changed = True
++        if changed:
++            touched += 1
++    return touched
++
++
++def canonical_content(pack):
++    clone = copy.deepcopy(pack)
++    clone.pop("packVersion", None)
++    clone.pop("lastUpdated", None)
++    return json.dumps(clone, ensure_ascii=False, sort_keys=True)
++
++
++def main():
++    ap = argparse.ArgumentParser(description="Build and sign standalone RiftWise OTA data pack")
++    ap.add_argument("--core-dir", default=os.path.join(ROOT, "data-pack", "core"))
++    ap.add_argument("--wrai-dir", default=os.path.join(ROOT, "data-pack", "wrai"))
++    ap.add_argument("--overrides", default=os.path.join(HERE, "overrides", "riot_official.json"))
++    ap.add_argument("--assets-dest", default=os.path.join(ROOT, "app", "src", "main", "assets", "data", "patch_pack.json"))
++    ap.add_argument("--key-file", default=os.environ.get("PACK_SIGNING_KEY_FILE", ""))
++    ap.add_argument("--pubkey", default=os.path.join(HERE, "pack_public_key.pem"))
++    ap.add_argument("--date", default=datetime.date.today().isoformat())
++    ap.add_argument("--force", action="store_true")
++    ap.add_argument("--dry-run", action="store_true")
++    args = ap.parse_args()
++
++    manifest_path = os.path.join(args.wrai_dir, "manifest.json")
++    pack_path = os.path.join(args.wrai_dir, "patch_pack.json")
++    core_patches_path = os.path.join(args.core_dir, "patches.json")
++
++    if not os.path.isfile(manifest_path) or not os.path.isfile(pack_path):
++        print(json.dumps({"updated": False, "error": f"Missing manifest/pack in {args.wrai_dir}"}))
++        sys.exit(1)
++
++    old_manifest = load_json(manifest_path)
++    old_pack = load_json(pack_path)
++    old_version = int(old_manifest.get("packVersion", 0))
++    old_patch = str(old_manifest.get("patchVersion", old_pack.get("patchVersion", "")))
++
++    new_pack = copy.deepcopy(old_pack)
++    added_patches = []
++    if os.path.isfile(core_patches_path):
++        core_doc = load_json(core_patches_path)
++        merged_notes, newest_ver, added_patches = merge_patch_notes(
++            new_pack.get("patchNotes", []),
++            core_doc.get("patches", []),
++        )
++        new_pack["patchNotes"] = merged_notes
++        if newest_ver and patch_sort_key(newest_ver) >= patch_sort_key(old_patch):
++            new_pack["patchVersion"] = newest_ver
++
++    override_changes = 0
++    if os.path.isfile(args.overrides):
++        override_changes = apply_riot_overrides(new_pack.get("champions", []), load_json(args.overrides))
++
++    content_changed = canonical_content(new_pack) != canonical_content(old_pack)
++    if not content_changed and not args.force:
++        print(json.dumps({
++            "updated": False,
++            "reason": "up_to_date",
++            "currentVersion": old_version,
++            "patchVersion": old_patch,
++        }, ensure_ascii=False))
++        return
++
++    new_version = old_version + 1
++    new_patch = str(new_pack.get("patchVersion", old_patch))
++    new_pack["packVersion"] = new_version
++    new_pack["lastUpdated"] = args.date
++
++    if args.dry_run:
++        print(json.dumps({
++            "updated": True,
++            "dryRun": True,
++            "oldVersion": old_version,
++            "newVersion": new_version,
++            "oldPatch": old_patch,
++            "newPatch": new_patch,
++            "addedPatches": added_patches,
++            "overrideChanges": override_changes,
++        }, ensure_ascii=False))
++        return
++
++    verify_keypair(args.key_file, args.pubkey)
++
++    pack_bytes = (json.dumps(new_pack, ensure_ascii=False, indent=2) + "\n").encode("utf-8")
++    pack_sha = hashlib.sha256(pack_bytes).hexdigest()
++    pack_sig = sign_bytes(pack_bytes, args.key_file)
++
++    new_manifest = copy.deepcopy(old_manifest)
++    new_manifest["schemaVersion"] = int(old_manifest.get("schemaVersion", 1))
++    new_manifest["patchVersion"] = new_patch
++    new_manifest["packVersion"] = new_version
++    new_manifest["releaseDate"] = args.date
++    new_manifest["packFileName"] = "patch_pack.json"
++    new_manifest["packSha256"] = pack_sha
++    new_manifest["packSignatureBase64"] = pack_sig
++    if new_patch != old_patch:
++        new_manifest["notesEn"] = (
++            f"Wild Rift {new_patch}: official patch notes synced standalone by RiftWise."
++        )
++        new_manifest["notesTh"] = (
++            f"Wild Rift {new_patch}: อัปเดตแพตช์ทางการแบบ standalone โดย RiftWise"
++        )
++
++    os.makedirs(args.wrai_dir, exist_ok=True)
++    with open(pack_path, "wb") as f:
++        f.write(pack_bytes)
++    save_json(manifest_path, new_manifest)
++
++    if args.assets_dest:
++        os.makedirs(os.path.dirname(os.path.abspath(args.assets_dest)), exist_ok=True)
++        shutil.copy2(pack_path, args.assets_dest)
++
++    print(json.dumps({
++        "updated": True,
++        "oldVersion": old_version,
++        "newVersion": new_version,
++        "oldPatch": old_patch,
++        "newPatch": new_patch,
++        "addedPatches": added_patches,
++        "overrideChanges": override_changes,
++    }, ensure_ascii=False))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/check_riot_patch.py b/tools/check_riot_patch.py
+index 345d6de..1c46b56 100755
+--- a/tools/check_riot_patch.py
++++ b/tools/check_riot_patch.py
+@@ -4,7 +4,7 @@
+ Usage: python3 tools/check_riot_patch.py [--patches patches.json]
+ Fetches https://wildrift.leagueoflegends.com/en-us/news/game-updates/ (fallback /en-us/news/), reads the
+ Next.js __NEXT_DATA__ JSON (regex on links as fallback), takes the newest "patch-notes-X-Y[z]" article and
+-compares its version with the newest version in patches.json (default: wr-patch root patches.json).
++compares its version with the newest version in patches.json (default: data-pack/core/patches.json).
+ Prints JSON: {"new": bool, "patch": "7.3h", "url": "...", "title": "...", "publishDate": "...", "known": "7.3g"}
+ Exit 0 on success (new or not), 2 when the page could not be read/parsed (fail closed: treat as "no change")."""
+ import json, os, re, sys, urllib.request
+@@ -32,7 +32,7 @@ def key(v):
+ 
+ 
+ def fetch(u):
+-    req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (wr-patch patch watch)"})
++    req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (RiftWise patch watch)"})
+     return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+ 
+ 
+diff --git a/tools/sync_riot_official.py b/tools/sync_riot_official.py
+new file mode 100644
+index 0000000..00f8fdd
+--- /dev/null
++++ b/tools/sync_riot_official.py
+@@ -0,0 +1,186 @@
++#!/usr/bin/env python3
++"""Update tools/overrides/riot_official.json from official Riot Wild Rift champion pages.
++
++Usage:
++  python3 tools/sync_riot_official.py [--overrides tools/overrides/riot_official.json]
++                                      [--champions data-pack/core/champions.json]
++                                      [--champion slug] [--all] [--dry-run]
++
++Fetches official Riot champion metadata (roles, difficulty, P/Q/W/E/R ability names)
++and only adds missing entries or fills blank fields without overwriting curated data.
++Outputs a JSON summary to stdout.
++"""
++import argparse
++import datetime
++import json
++import os
++import re
++import sys
++import urllib.request
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++ROOT = os.path.dirname(HERE)
++BASE_URL = "https://wildrift.leagueoflegends.com/en-us/champions"
++ROLE_MAP = {
++    "assassin": "ASSASSIN",
++    "fighter": "FIGHTER",
++    "mage": "MAGE",
++    "marksman": "MARKSMAN",
++    "support": "SUPPORT",
++    "tank": "TANK",
++}
++
++
++def load_json(path, default=None):
++    if os.path.isfile(path):
++        with open(path, encoding="utf-8") as f:
++            return json.load(f)
++    return default
++
++
++def save_json(path, doc):
++    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
++    with open(path, "w", encoding="utf-8") as f:
++        json.dump(doc, f, ensure_ascii=False, indent=2)
++        f.write("\n")
++
++
++def slugify(name):
++    return re.sub(r"[^a-z0-9]+", "", (name or "").lower())
++
++
++def fetch_official_champion(slug):
++    url = f"{BASE_URL}/{slug}/"
++    req = urllib.request.Request(url, headers={"User-Agent": "RiftWise-official-sync/1.0"})
++    html = urllib.request.urlopen(req, timeout=20).read().decode("utf-8", "replace")
++    m = re.search(r'<script id="__NEXT_DATA__"[^>]*>(.*?)</script>', html, re.S)
++    if not m:
++        return None
++    data = json.loads(m.group(1))
++    result = {}
++
++    def walk(obj):
++        if isinstance(obj, dict):
++            if not result.get("roles") and isinstance(obj.get("roles"), list):
++                roles = []
++                for r in obj["roles"]:
++                    rname = r.get("name", "") if isinstance(r, dict) else str(r)
++                    mapped = ROLE_MAP.get(rname.strip().lower())
++                    if mapped and mapped not in roles:
++                        roles.append(mapped)
++                if roles:
++                    result["roles"] = roles
++            if "difficulty" not in result and isinstance(obj.get("difficulty"), dict):
++                val = obj["difficulty"].get("value")
++                if isinstance(val, (int, float)):
++                    result["difficulty"] = int(val)
++            elif "difficulty" not in result and isinstance(obj.get("difficulty"), int):
++                result["difficulty"] = obj["difficulty"]
++            if not result.get("abilities") and isinstance(obj.get("abilities"), list):
++                keys = ["P", "Q", "W", "E", "R"]
++                abilities = {}
++                for idx, ab in enumerate(obj["abilities"][:5]):
++                    if isinstance(ab, dict):
++                        title = str(ab.get("title") or ab.get("name") or "").strip()
++                        if title:
++                            abilities[keys[idx]] = title
++                if abilities:
++                    result["abilities"] = abilities
++            for v in obj.values():
++                walk(v)
++        elif isinstance(obj, list):
++            for v in obj:
++                walk(v)
++
++    walk(data)
++    if not result:
++        return None
++    result["officialSource"] = (
++        f"Role, difficulty and ability names: {url} (Riot). "
++        "Ratings and plans are RiftWise estimates."
++    )
++    return result
++
++
++def main():
++    ap = argparse.ArgumentParser(description="Sync official Riot champion metadata into riot_official.json")
++    ap.add_argument("--overrides", default=os.path.join(HERE, "overrides", "riot_official.json"))
++    ap.add_argument("--champions", default=os.path.join(ROOT, "data-pack", "core", "champions.json"))
++    ap.add_argument("--champion", action="append", default=[], help="Specific champion slug(s) to sync")
++    ap.add_argument("--all", action="store_true", help="Check all champions from champions.json")
++    ap.add_argument("--dry-run", action="store_true", help="Do not write changes")
++    args = ap.parse_args()
++
++    doc = load_json(args.overrides, {
++        "schema": 1,
++        "note": (
++            "Riot official fields. Applied LAST by standalone pack builder, "
++            "so community imports never revert them. Only the fields listed here are touched."
++        ),
++        "champions": {},
++    })
++    champs_map = doc.setdefault("champions", {})
++    today = datetime.date.today().isoformat()
++
++    targets = [slugify(c) for c in args.champion if slugify(c)]
++    if not targets:
++        if args.all:
++            cdata = load_json(args.champions, {}) or {}
++            for ch in cdata.get("champions", []):
++                s = slugify(ch.get("id") or ch.get("name"))
++                if s and s not in targets:
++                    targets.append(s)
++        else:
++            targets = list(champs_map.keys())
++
++    updated = False
++    added = []
++    refreshed = []
++    errors = []
++
++    for slug in targets:
++        try:
++            fetched = fetch_official_champion(slug)
++        except Exception as exc:  # noqa: BLE001
++            errors.append({"slug": slug, "error": str(exc)})
++            continue
++        if not fetched:
++            continue
++
++        existing = champs_map.get(slug)
++        if not isinstance(existing, dict):
++            fetched["checked"] = today
++            champs_map[slug] = fetched
++            added.append(slug)
++            updated = True
++            continue
++
++        changed_fields = False
++        for key in ("roles", "difficulty", "abilities", "officialSource"):
++            if key not in existing and key in fetched:
++                existing[key] = fetched[key]
++                changed_fields = True
++            elif key == "abilities" and isinstance(existing.get("abilities"), dict):
++                for ab_k, ab_v in fetched.get("abilities", {}).items():
++                    if not existing["abilities"].get(ab_k):
++                        existing["abilities"][ab_k] = ab_v
++                        changed_fields = True
++        if changed_fields:
++            existing["checked"] = today
++            refreshed.append(slug)
++            updated = True
++
++    if updated and not args.dry_run:
++        save_json(args.overrides, doc)
++
++    print(json.dumps({
++        "updated": updated,
++        "checkedCount": len(targets),
++        "added": added,
++        "refreshed": refreshed,
++        "errors": errors,
++    }, ensure_ascii=False))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/tools/sync_riot_patch.py b/tools/sync_riot_patch.py
+index fafcfe3..d7d8c57 100644
+--- a/tools/sync_riot_patch.py
++++ b/tools/sync_riot_patch.py
+@@ -66,7 +66,7 @@ def fetch_article_details(url, patch_ver):
+     if not url:
+         return details
+     try:
+-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (wr-patch sync)"})
++        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (RiftWise patch sync)"})
+         html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "replace")
+         m_desc = re.search(r'<meta\s+name=["\']description["\']\s+content=["\']([^"\']+)["\']', html, re.I)
+         if m_desc and m_desc.group(1).strip():
+diff --git a/tools/sync_standalone_pack.py b/tools/sync_standalone_pack.py
+index 597e19f..e8edd71 100755
+--- a/tools/sync_standalone_pack.py
++++ b/tools/sync_standalone_pack.py
+@@ -27,7 +27,7 @@ ROOT = os.path.dirname(HERE)
+ 
+ def main():
+     parser = argparse.ArgumentParser(description="Sync standalone OTA pack")
+-    parser.add_argument("--source-repo", default="yooyoo78/wr-patch", help="Source repository slug")
++    parser.add_argument("--source-repo", default="yooyoo78/RiftWise", help="Source repository slug (legacy; prefer tools/build_standalone_pack.py)")
+     parser.add_argument("--branch", default="main", help="Git branch to fetch from")
+     parser.add_argument("--dest-dir", default=os.path.join(ROOT, "data-pack", "wrai"), help="Destination directory")
+     parser.add_argument("--assets-dest", default=os.path.join(ROOT, "app", "src", "main", "assets", "data", "patch_pack.json"), help="App assets destination for bundled pack")
+-- 
+2.56.1
+
