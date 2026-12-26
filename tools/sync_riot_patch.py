@@ -66,7 +66,7 @@ def fetch_article_details(url, patch_ver):
     if not url:
         return details
     try:
-        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (wr-patch sync)"})
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (RiftWise patch sync)"})
         html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "replace")
         m_desc = re.search(r'<meta\s+name=["\']description["\']\s+content=["\']([^"\']+)["\']', html, re.I)
         if m_desc and m_desc.group(1).strip():

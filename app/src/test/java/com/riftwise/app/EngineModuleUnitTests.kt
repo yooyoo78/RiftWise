@@ -1295,11 +1295,11 @@ class EngineModuleUnitTests {
     }
 
   @Test
-  fun `OTA raw pack source resolves wr-patch wrai files and compares packVersion`() {
-    val manifestUrl = OtaPatchRepository.rawManifestUrl("yooyoo78/wr-patch")
-    assertEquals("https://raw.githubusercontent.com/yooyoo78/wr-patch/main/data-pack/wrai/manifest.json", manifestUrl)
+  fun `OTA raw pack source resolves RiftWise wrai files and compares packVersion`() {
+    val manifestUrl = OtaPatchRepository.rawManifestUrl("yooyoo78/RiftWise")
+    assertEquals("https://raw.githubusercontent.com/yooyoo78/RiftWise/main/data-pack/wrai/manifest.json", manifestUrl)
     assertEquals(
-      "https://raw.githubusercontent.com/yooyoo78/wr-patch/main/data-pack/wrai/patch_pack.json",
+      "https://raw.githubusercontent.com/yooyoo78/RiftWise/main/data-pack/wrai/patch_pack.json",
       OtaPatchRepository.resolvePackUrl(manifestUrl, "patch_pack.json"),
     )
     assertEquals(null, OtaPatchRepository.resolvePackUrl(manifestUrl, "http://evil.example/p.json"))

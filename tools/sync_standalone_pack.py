@@ -27,7 +27,7 @@ ROOT = os.path.dirname(HERE)
 
 def main():
     parser = argparse.ArgumentParser(description="Sync standalone OTA pack")
-    parser.add_argument("--source-repo", default="yooyoo78/wr-patch", help="Source repository slug")
+    parser.add_argument("--source-repo", default="yooyoo78/RiftWise", help="Source repository slug (legacy; prefer tools/build_standalone_pack.py)")
     parser.add_argument("--branch", default="main", help="Git branch to fetch from")
     parser.add_argument("--dest-dir", default=os.path.join(ROOT, "data-pack", "wrai"), help="Destination directory")
     parser.add_argument("--assets-dest", default=os.path.join(ROOT, "app", "src", "main", "assets", "data", "patch_pack.json"), help="App assets destination for bundled pack")
