@@ -69,8 +69,8 @@ jobs:
               - **Riot Link:** {d.get("url", "")}
 
               ### Automated Actions
-              - Triggering `Daily Stats Pack` workflow to check and sync updated data pack for Patch {d.get("patch", "")}.
-              - This issue will track the OTA pack release status.
+              - Triggering `Daily Stats Pack` workflow to update `patches.json`, `riot_official.json`, and sign the standalone OTA pack for Patch {d.get("patch", "")}.
+              - Once synced and validated on `main`, this issue will close automatically.
               """))
           PYEOF
             )

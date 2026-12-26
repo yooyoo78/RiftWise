@@ -4,7 +4,7 @@
 Usage: python3 tools/check_riot_patch.py [--patches patches.json]
 Fetches https://wildrift.leagueoflegends.com/en-us/news/game-updates/ (fallback /en-us/news/), reads the
 Next.js __NEXT_DATA__ JSON (regex on links as fallback), takes the newest "patch-notes-X-Y[z]" article and
-compares its version with the newest version in patches.json (default: wr-patch root patches.json).
+compares its version with the newest version in patches.json (default: data-pack/core/patches.json).
 Prints JSON: {"new": bool, "patch": "7.3h", "url": "...", "title": "...", "publishDate": "...", "known": "7.3g"}
 Exit 0 on success (new or not), 2 when the page could not be read/parsed (fail closed: treat as "no change")."""
 import json, os, re, sys, urllib.request
@@ -32,7 +32,7 @@ def key(v):
 
 
 def fetch(u):
-    req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (wr-patch patch watch)"})
+    req = urllib.request.Request(u, headers={"User-Agent": "Mozilla/5.0 (RiftWise patch watch)"})
     return urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
 
 

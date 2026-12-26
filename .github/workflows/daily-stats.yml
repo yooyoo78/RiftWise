@@ -10,7 +10,7 @@ on:
         required: false
         default: ''
       force_update:
-        description: 'Force re-sync even if version is equal'
+        description: 'Force rebuild/re-sign even if content is unchanged'
         required: false
         type: boolean
         default: false
@@ -40,57 +40,107 @@ jobs:
       - name: Install Python dependencies
         run: pip install -r tools/requirements.txt
 
-      - name: Validate local pack structure
+      - name: Validate existing local pack
         run: |
           python3 tools/validate_pack.py --wrai data-pack/wrai
 
-      - name: Sync latest verified OTA data pack
-        id: sync_pack
+      - name: Update patches.json from official Riot patch notes
         env:
+          FORCE_PATCH: ${{ github.event.inputs.force_patch || '' }}
+        run: |
+          set -euo pipefail
+          EXTRA_ARGS=""
+          if [ -n "$FORCE_PATCH" ]; then
+            EXTRA_ARGS="--force-patch $FORCE_PATCH"
+          fi
+          python3 tools/sync_riot_patch.py --drakewise-data data-pack/core --root-patches data-pack/core/patches.json $EXTRA_ARGS
+
+      - name: Update riot_official.json from official Riot champion pages
+        run: |
+          set -euo pipefail
+          OUT=$(python3 tools/sync_riot_official.py)
+          echo "Official override sync output: $OUT"
+
+      - name: Detect metadata changes
+        id: meta_diff
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- data-pack/core/patches.json tools/overrides/riot_official.json; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build and sign standalone OTA pack
+        id: build_pack
+        env:
+          PACK_SIGNING_KEY_PEM: ${{ secrets.PACK_SIGNING_KEY_PEM }}
           FORCE_UPDATE: ${{ github.event.inputs.force_update || 'false' }}
         run: |
           set -euo pipefail
+          if [ -z "${PACK_SIGNING_KEY_PEM:-}" ]; then
+            echo "::error::PACK_SIGNING_KEY_PEM secret is not set in RiftWise repository secrets. Failing closed so unsigned packs are never published."
+            exit 1
+          fi
+
+          set +x
+          umask 077
+          KEYF="$RUNNER_TEMP/pack_key.pem"
+          trap 'rm -f "$KEYF"' EXIT
+          printf '%s\n' "$PACK_SIGNING_KEY_PEM" > "$KEYF"
+          openssl pkey -in "$KEYF" -pubout | diff - tools/pack_public_key.pem
+
           EXTRA_ARGS=""
           if [ "$FORCE_UPDATE" = "true" ]; then
             EXTRA_ARGS="--force"
           fi
-          OUT=$(python3 tools/sync_standalone_pack.py $EXTRA_ARGS)
-          echo "sync_output=$OUT" >> $GITHUB_OUTPUT
-          echo "Sync output: $OUT"
+          TODAY=$(TZ=Asia/Bangkok date +%F)
+          OUT=$(python3 tools/build_standalone_pack.py --key-file "$KEYF" --date "$TODAY" $EXTRA_ARGS)
+          echo "Build output: $OUT"
           UPDATED=$(python3 -c 'import json,sys; print("true" if json.loads(sys.argv[1]).get("updated") else "false")' "$OUT")
-          echo "updated=$UPDATED" >> $GITHUB_OUTPUT
+          echo "updated=$UPDATED" >> "$GITHUB_OUTPUT"
           if [ "$UPDATED" = "true" ]; then
             NEW_VER=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get("newVersion", ""))' "$OUT")
             NEW_PATCH=$(python3 -c 'import json,sys; print(json.loads(sys.argv[1]).get("newPatch", ""))' "$OUT")
-            echo "new_version=$NEW_VER" >> $GITHUB_OUTPUT
-            echo "new_patch=$NEW_PATCH" >> $GITHUB_OUTPUT
+            echo "new_version=$NEW_VER" >> "$GITHUB_OUTPUT"
+            echo "new_patch=$NEW_PATCH" >> "$GITHUB_OUTPUT"
           fi
 
-      - name: Validate updated pack before commit
-        if: steps.sync_pack.outputs.updated == 'true'
+      - name: Validate signed pack before commit
+        if: steps.build_pack.outputs.updated == 'true'
         run: |
           python3 tools/validate_pack.py --wrai data-pack/wrai
 
-      - name: Commit and push updated packs
-        if: steps.sync_pack.outputs.updated == 'true'
+      - name: Commit and push updated data files
+        if: steps.build_pack.outputs.updated == 'true' || steps.meta_diff.outputs.changed == 'true'
         env:
-          NEW_VER: ${{ steps.sync_pack.outputs.new_version }}
-          NEW_PATCH: ${{ steps.sync_pack.outputs.new_patch }}
+          PACK_UPDATED: ${{ steps.build_pack.outputs.updated }}
+          NEW_VER: ${{ steps.build_pack.outputs.new_version }}
+          NEW_PATCH: ${{ steps.build_pack.outputs.new_patch }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data-pack/wrai/manifest.json data-pack/wrai/patch_pack.json app/src/main/assets/data/patch_pack.json
-          git commit -m "chore(data): sync signed OTA pack #$NEW_VER (Patch $NEW_PATCH)"
+          git add data-pack/core/patches.json tools/overrides/riot_official.json data-pack/wrai/manifest.json data-pack/wrai/patch_pack.json app/src/main/assets/data/patch_pack.json
+          if git diff --cached --quiet; then
+            echo "No staged changes to commit."
+            exit 0
+          fi
+          if [ "$PACK_UPDATED" = "true" ]; then
+            MSG="chore(data): standalone signed OTA pack #$NEW_VER (Patch $NEW_PATCH)"
+          else
+            MSG="chore(data): sync Riot patch metadata and official overrides"
+          fi
+          git commit -m "$MSG"
           git pull --rebase origin main
           git push origin HEAD:main
 
       - name: Auto-close tracking issue if open
-        if: steps.sync_pack.outputs.updated == 'true'
+        if: steps.build_pack.outputs.updated == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          NEW_PATCH: ${{ steps.sync_pack.outputs.new_patch }}
-          NEW_VER: ${{ steps.sync_pack.outputs.new_version }}
+          NEW_PATCH: ${{ steps.build_pack.outputs.new_patch }}
+          NEW_VER: ${{ steps.build_pack.outputs.new_version }}
         run: |
           set -euo pipefail
           if [ -n "$NEW_PATCH" ]; then
@@ -103,7 +153,7 @@ jobs:
           print(match)
           ' "$ISSUE_TITLE")
             if [ -n "$ISSUE_NUM" ]; then
-              gh issue comment "$ISSUE_NUM" --body "✅ Patch **$NEW_PATCH** (OTA Pack #$NEW_VER) has been verified and synced to main. Closing tracking issue."
+              gh issue comment "$ISSUE_NUM" --body "✅ Patch **$NEW_PATCH** (standalone signed OTA Pack #$NEW_VER) has been synced, verified, and pushed to \`main\`. Closing tracking issue."
               gh issue close "$ISSUE_NUM"
               echo "Closed issue #$ISSUE_NUM for patch $NEW_PATCH"
             fi

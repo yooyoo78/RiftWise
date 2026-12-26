@@ -11,9 +11,13 @@
 - **ความหมายของแต่ละ Issue ที่ระบบเปิดอัตโนมัติ:**
   - `Daily stats pack failed validation`: แพ็กที่สร้างใหม่ไม่ผ่านการตรวจ `tools/validate_pack.py` (เช่น ลายเซ็นไม่ตรง, sha256 ไม่ตรง, ไฟล์ใหญ่เกิน, ค่า rate นอกช่วง 0–100, จำนวนแชมเปียนลดลง >30%, หรือ `packVersion` ไม่เพิ่มขึ้น) ระบบจะ **หยุดทันทีและไม่ push** — ให้เปิดดู log ท้าย Issue เพื่อแก้ไขต้นเหตุก่อนรันใหม่
   - `New Wild Rift patch <patch> detected`: พบแพตช์ทางการใหม่บนเว็บ Riot ที่ยังไม่มีใน `patches.json` — ให้มนุษย์อัปเดต `patches.json` และ `tools/overrides/riot_official.json` ใน repo `yooyoo78/Drakewise` แล้วค่อยสั่งรัน **Daily Stats Pack** ด้วยตนเอง
-> **⚠️ สถานะปัจจุบัน (อัปเดต v1.4.0):** repo `yooyoo78/wildrift-scraper-private` ถูกลบออกแล้ว และ **Workflow ปัจจุบันทั้งหมด (`daily-stats.yml`, `patch-watch.yml`) ไม่ได้พึ่งพา repo นี้อีกต่อไป** โดยเปลี่ยนมาใช้ `tools/sync_standalone_pack.py` และ `tools/check_riot_patch.py` แบบ standalone แทน เอกสารด้านล่างและสคริปต์เก่า (`build_drakewise.sh`, `build_wrai.sh`, `build_wrai_pack.py`, `import_wrtruemeta.py`) คงไว้เพื่ออ้างอิงประวัติเท่านั้น
-
-- Secrets ที่ต้องเพิ่มใน repo นี้ (เฉพาะสคริปต์ legacy หากใช้งาน): `PACK_SIGNING_KEY_PEM` (วางไฟล์ PEM คีย์ส่วนตัวทั้งไฟล์) และ `DATA_REPOS_TOKEN` (fine-grained PAT อ่านอย่างเดียว)
+> **✅ สถานะปัจจุบัน (Standalone Mode):** `RiftWise` ไม่พึ่งพาทั้ง `yooyoo78/wildrift-scraper-private` และ `yooyoo78/wr-patch` แล้ว โดย Workflow (`daily-stats.yml`, `patch-watch.yml`) ทำงานจบใน repo นี้ทั้งหมด:
+> 1. `tools/sync_riot_patch.py` อัปเดต `data-pack/core/patches.json` จากประกาศ Riot ทางการ
+> 2. `tools/sync_riot_official.py` อัปเดต `tools/overrides/riot_official.json` จากหน้าแชมเปียน Riot (ไม่ทับค่าที่แก้เอง)
+> 3. `tools/build_standalone_pack.py` สร้างและเซ็น `data-pack/wrai/{manifest.json,patch_pack.json}` (+ คัดลอกไปยัง `app/src/main/assets/data/patch_pack.json`) โดยใช้ secret **`PACK_SIGNING_KEY_PEM`** และตรวจสอบกับ `tools/pack_public_key.pem` (fail closed ถ้าไม่มีหรือคีย์ไม่ตรง)
+> 4. `tools/validate_pack.py` ตรวจลายเซ็นและ SHA-256 ก่อน commit/push และ **ปิด Issue `New Wild Rift patch <patch> detected` ให้อัตโนมัติ**
+>
+> **Secret ที่ต้องตั้งใน Settings → Secrets and variables → Actions ของ `yooyoo78/RiftWise`:** `PACK_SIGNING_KEY_PEM` (ECDSA P-256 private key PEM ที่คู่กับ `tools/pack_public_key.pem`). เอกสารด้านล่างและสคริปต์เก่า (`build_drakewise.sh`, `build_wrai.sh`, `build_wrai_pack.py`, `import_wrtruemeta.py`, `sync_standalone_pack.py`) คงไว้เพื่ออ้างอิงประวัติเท่านั้น
 - กฎ: ห้ามแตะ `secret.txt` • ถ้าขั้นใดล้มเหลวให้หยุด ไม่ push (fail closed) • ห้ามใช้ข้อมูล wrmeta.net • ข้อมูลทางการของ Riot ทับข้อมูลชุมชนเสมอ (ทำเป็นขั้นสุดท้าย) • ห้าม commit คีย์ส่วนตัว/โทเคน
 
 ---
