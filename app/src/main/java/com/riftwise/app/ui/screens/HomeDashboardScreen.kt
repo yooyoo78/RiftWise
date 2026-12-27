@@ -181,57 +181,7 @@ fun HomeDashboardScreen(
         }
       }
 
-      // 1b. Marvie Color-Block Hero Banner (High-Contrast White on Coral)
-      if (!isMiniMode) {
-        item(key = "home_marvie_hero_banner") {
-          Surface(
-            shape = RoundedCornerShape(22.dp),
-            color = palette.secondary,
-            modifier = Modifier.fillMaxWidth().testTag("home_hero_banner"),
-          ) {
-            Row(
-              modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                  text = if (lang == AppLanguage.TH) "RiftWise Tactical" else "RiftWise Tactical",
-                  style = MaterialTheme.typography.titleLarge,
-                  fontWeight = FontWeight.ExtraBold,
-                  color = androidx.compose.ui.graphics.Color.White,
-                )
-                Text(
-                  text =
-                    if (lang == AppLanguage.TH)
-                      "Patch $activePatchVersion • ${state.totalChampions} แชมเปียน • วิเคราะห์แก้ทาง 1v5 ทันที"
-                    else
-                      "Patch $activePatchVersion • ${state.totalChampions} Champions • Instant 1v5 Counter",
-                  style = MaterialTheme.typography.bodySmall,
-                  fontWeight = FontWeight.Medium,
-                  color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
-                )
-              }
-              Spacer(modifier = Modifier.width(12.dp))
-              Surface(
-                onClick = { onOpenAnalyzer(null) },
-                shape = RoundedCornerShape(50),
-                color = androidx.compose.ui.graphics.Color.White,
-              ) {
-                Text(
-                  text = if (lang == AppLanguage.TH) "เริ่ม 1v5" else "1v5 Go",
-                  style = MaterialTheme.typography.labelLarge,
-                  fontWeight = FontWeight.ExtraBold,
-                  color = palette.secondary,
-                  modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
-                )
-              }
-            }
-          }
-        }
-      }
-
-      // 2. Drakewise-style Clean Quick Actions Grid (1v5 + Bubble + Draft + Coach)
+      // 2. Quick Actions Grid (1v5 + Draft + Coach + Bubble)
       item(key = "home_quick_actions") {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
           SectionTitle(if (lang == AppLanguage.TH) "ทางลัดด่วน" else "Quick Actions")
@@ -279,6 +229,56 @@ fun HomeDashboardScreen(
                   .minimumInteractiveComponentSize()
                   .testTag("home_overlay_hub_button"),
             )
+          }
+        }
+      }
+
+      // 2b. Marvie Color-Block Hero Banner (High-Contrast White on Coral)
+      if (!isMiniMode) {
+        item(key = "home_marvie_hero_banner") {
+          Surface(
+            shape = RoundedCornerShape(22.dp),
+            color = palette.secondary,
+            modifier = Modifier.fillMaxWidth().testTag("home_hero_banner"),
+          ) {
+            Row(
+              modifier = Modifier.fillMaxWidth().padding(horizontal = 18.dp, vertical = 16.dp),
+              verticalAlignment = Alignment.CenterVertically,
+              horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+              Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(
+                  text = "RiftWise Tactical",
+                  style = MaterialTheme.typography.titleLarge,
+                  fontWeight = FontWeight.ExtraBold,
+                  color = androidx.compose.ui.graphics.Color.White,
+                )
+                Text(
+                  text =
+                    if (lang == AppLanguage.TH)
+                      "Patch $activePatchVersion • ${state.totalChampions} แชมเปียน • วิเคราะห์แก้ทาง 1v5 ทันที"
+                    else
+                      "Patch $activePatchVersion • ${state.totalChampions} Champions • Instant 1v5 Counter",
+                  style = MaterialTheme.typography.bodySmall,
+                  fontWeight = FontWeight.Medium,
+                  color = androidx.compose.ui.graphics.Color.White.copy(alpha = 0.92f),
+                )
+              }
+              Spacer(modifier = Modifier.width(12.dp))
+              Surface(
+                onClick = { onOpenAnalyzer(null) },
+                shape = RoundedCornerShape(50),
+                color = androidx.compose.ui.graphics.Color.White,
+              ) {
+                Text(
+                  text = if (lang == AppLanguage.TH) "เริ่ม 1v5" else "1v5 Go",
+                  style = MaterialTheme.typography.labelLarge,
+                  fontWeight = FontWeight.ExtraBold,
+                  color = palette.secondary,
+                  modifier = Modifier.padding(horizontal = 14.dp, vertical = 8.dp),
+                )
+              }
+            }
           }
         }
       }
