@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.HelpOutline
 import androidx.compose.material.icons.filled.AutoAwesome
@@ -510,35 +511,42 @@ fun RiftCompanionApp(appContainer: AppContainer) {
         },
         bottomBar = {
           if (showChrome && !useNavRail) {
-            NavigationBar(
-              containerColor = palette.surfaceNavy,
+            Surface(
+              shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp),
+              color = palette.surface,
               tonalElevation = 0.dp,
-              modifier = if (effectiveMiniMode) Modifier.height(60.dp) else Modifier,
             ) {
-              navItems.forEach { item ->
-                val selected = currentRoute == item.route
-                NavigationBarItem(
-                  selected = selected,
-                  onClick = { navigateTopLevel(item.route) },
-                  alwaysShowLabel = !effectiveMiniMode,
-                  modifier = Modifier.testTag(item.testTag),
-                  colors =
-                    NavigationBarItemDefaults.colors(
-                      selectedIconColor = palette.primaryBright,
-                      selectedTextColor = palette.primaryBright,
-                      indicatorColor = palette.primaryContainer,
-                      unselectedIconColor = palette.textMuted,
-                      unselectedTextColor = palette.textMuted,
-                    ),
-                  icon = { Icon(item.icon, contentDescription = item.labelProvider()) },
-                  label = {
-                    Text(
-                      text = item.labelProvider(),
-                      maxLines = 1,
-                      overflow = TextOverflow.Ellipsis,
-                    )
-                  },
-                )
+              NavigationBar(
+                containerColor = Color.Transparent,
+                tonalElevation = 0.dp,
+                modifier = if (effectiveMiniMode) Modifier.height(60.dp) else Modifier,
+              ) {
+                navItems.forEach { item ->
+                  val selected = currentRoute == item.route
+                  NavigationBarItem(
+                    selected = selected,
+                    onClick = { navigateTopLevel(item.route) },
+                    alwaysShowLabel = !effectiveMiniMode,
+                    modifier = Modifier.testTag(item.testTag),
+                    colors =
+                      NavigationBarItemDefaults.colors(
+                        selectedIconColor = palette.onPrimary,
+                        selectedTextColor = palette.primaryBright,
+                        indicatorColor = palette.primary,
+                        unselectedIconColor = palette.textMuted,
+                        unselectedTextColor = palette.textMuted,
+                      ),
+                    icon = { Icon(item.icon, contentDescription = item.labelProvider()) },
+                    label = {
+                      Text(
+                        text = item.labelProvider(),
+                        fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                      )
+                    },
+                  )
+                }
               }
             }
           }

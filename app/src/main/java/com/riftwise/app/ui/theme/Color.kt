@@ -34,15 +34,15 @@ val TextPrimaryLight = Color(0xFFF5F5F7)
 val TextSecondaryLight = Color(0xFFC7CCD6)
 val TextMutedLight = Color(0xFF9A9AA0)
 
-// Tactical Semantic Colors (Drakewise Clean)
-val AdvantageEmerald = Color(0xFF2FBF71)
-val ThreatCrimson = Color(0xFFFF5A4F)
-val WarningAmber = Color(0xFFE9A825)
+// Tactical Semantic Colors (Deep Carbon & Pop Contrast)
+val AdvantageEmerald = Color(0xFF3EE6A2)
+val ThreatCrimson = Color(0xFFFF5E6C)
+val WarningAmber = Color(0xFFFFD152)
 val SkillViolet = Color(0xFF8E7CFF)
 
 // Subtle Hairline Neutral Outline Tokens
-val HextechOutline = Color(0xFF3A3A3D)
-val HextechOutlineHighContrast = Color(0xFF2FBF71)
+val HextechOutline = Color(0xFF2E3C45)
+val HextechOutlineHighContrast = Color(0xFF3EE6A2)
 
 data class RiftThemePalette(
   val preset: AppDarkThemePreset,
@@ -178,5 +178,39 @@ fun riftPaletteFor(preset: AppDarkThemePreset): RiftThemePalette =
         textMuted = Color(0xFFC5CBD4),
         win = Color(0xFF52B788),
         loss = Color(0xFFD9534F),
+      )
+
+    // 4. Deep Carbon & Pop Contrast (Marvie Dark UI: deep carbon slate, crisp white text, mint/coral/amber pop)
+    AppDarkThemePreset.MARVIE_CARBON ->
+      RiftThemePalette(
+        preset = preset,
+        isLight = false,
+        background = Color(0xFF12181C),
+        surfaceNavy = Color(0xFF172026),
+        surface = Color(0xFF1D272D),
+        surfaceHigh = Color(0xFF26333B),
+        surfaceHighest = Color(0xFF31404A),
+        heroTopTint = Color(0xFF1E2B32),
+        primary = Color(0xFF3EE6A2),
+        primaryBright = Color(0xFF5FF0B5),
+        primaryMuted = Color(0xFF28B87E),
+        onPrimary = Color(0xFF0A1F16),
+        primaryContainer = Color(0xFF16382B),
+        onPrimaryContainer = Color(0xFFBDF7DF),
+        secondary = Color(0xFFFF5E6C),
+        secondarySoft = Color(0xFFFF8590),
+        onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFF3D1A20),
+        onSecondaryContainer = Color(0xFFFFD6DA),
+        tertiary = Color(0xFFFFD152),
+        onTertiary = Color(0xFF241A02),
+        outline = Color(0xFF2E3C45),
+        outlineVariant = Color(0xFF243038),
+        outlineHighContrast = Color(0xFF3EE6A2),
+        textPrimary = Color(0xFFFFFFFF),
+        textSecondary = Color(0xFFB0BEC5),
+        textMuted = Color(0xFF8596A0),
+        win = Color(0xFF3EE6A2),
+        loss = Color(0xFFFF5E6C),
       )
   }

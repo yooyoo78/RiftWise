@@ -122,7 +122,8 @@ enum class AppDarkThemePreset(
 ) {
   GRAPHITE("graphite", "Graphite", "กราไฟต์ (ดำ-เขียว)", "Graphite", "กราไฟต์"),
   VINTAGE_TERRACOTTA("vintage_terracotta", "Vintage Terracotta", "เรโทร ดินเผา & ทรายอุ่น", "Terracotta", "ดินเผา"),
-  BASALT_SANDSTONE("basalt_sandstone", "Basalt & Sandstone", "หินบะซอลต์ & หินทราย", "Basalt", "บะซอลต์");
+  BASALT_SANDSTONE("basalt_sandstone", "Basalt & Sandstone", "หินบะซอลต์ & หินทราย", "Basalt", "บะซอลต์"),
+  MARVIE_CARBON("marvie_carbon", "Carbon & Pop (Marvie)", "คาร์บอน & ป๊อป (Marvie)", "Carbon Pop", "คาร์บอนป๊อป");
 
   fun displayLabel(lang: AppLanguage): String = if (lang == AppLanguage.TH) labelTh else labelEn
 
@@ -136,7 +137,8 @@ enum class AppDarkThemePreset(
         "graphite" -> GRAPHITE
         "vintage_terracotta", "hextech_obsidian", "midnight", "void_abyss" -> VINTAGE_TERRACOTTA
         "basalt_sandstone", "tactical_carbon", "pearl", "shadow_emerald" -> BASALT_SANDSTONE
-        else -> entries.firstOrNull { it.id == id } ?: GRAPHITE
+        "marvie_carbon" -> MARVIE_CARBON
+        else -> entries.firstOrNull { it.id == id } ?: MARVIE_CARBON
       }
   }
 }

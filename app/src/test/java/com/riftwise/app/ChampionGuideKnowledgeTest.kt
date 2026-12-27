@@ -200,4 +200,21 @@ class ChampionGuideKnowledgeTest {
     assertEquals("darius", snapshot.falling.first().champion.id)
     assertEquals(PatchChangeType.NERF, snapshot.falling.first().patchTag)
   }
+
+  @Test
+  fun `marvie carbon theme is default and provides high contrast tokens`() {
+    assertEquals(
+      com.riftwise.app.data.model.AppDarkThemePreset.MARVIE_CARBON,
+      com.riftwise.app.data.local.UserPreferences().darkThemePreset,
+    )
+    assertEquals(
+      com.riftwise.app.data.model.AppDarkThemePreset.MARVIE_CARBON,
+      com.riftwise.app.data.model.AppDarkThemePreset.fromId(null),
+    )
+    val palette = com.riftwise.app.ui.theme.riftPaletteFor(com.riftwise.app.data.model.AppDarkThemePreset.MARVIE_CARBON)
+    assertEquals(androidx.compose.ui.graphics.Color(0xFF12181C), palette.background)
+    assertEquals(androidx.compose.ui.graphics.Color(0xFFFFFFFF), palette.textPrimary)
+    assertEquals(androidx.compose.ui.graphics.Color(0xFF3EE6A2), palette.primary)
+    assertEquals(androidx.compose.ui.graphics.Color(0xFFFF5E6C), palette.secondary)
+  }
 }

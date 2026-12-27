@@ -62,13 +62,13 @@ fun DwCard(
       modifier
         .fillMaxWidth()
         .then(
-          if (onClick != null) Modifier.clip(RoundedCornerShape(14.dp)).clickable(onClick = onClick)
+          if (onClick != null) Modifier.clip(RoundedCornerShape(20.dp)).clickable(onClick = onClick)
           else Modifier
         ),
-    shape = RoundedCornerShape(14.dp),
+    shape = RoundedCornerShape(20.dp),
     color = palette.surface,
     tonalElevation = 0.dp,
-    border = BorderStroke(1.dp, resolvedAccent.copy(alpha = 0.22f)),
+    border = BorderStroke(0.75.dp, resolvedAccent.copy(alpha = 0.14f)),
   ) {
     Column(
       modifier =
@@ -197,27 +197,35 @@ fun DwQuickTile(
   val palette = LocalRiftPalette.current
   val tint = accent ?: palette.primary
   Surface(
-    modifier = modifier.clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick),
-    shape = RoundedCornerShape(12.dp),
+    modifier = modifier.clip(RoundedCornerShape(18.dp)).clickable(onClick = onClick),
+    shape = RoundedCornerShape(18.dp),
     color = palette.surface,
-    border = BorderStroke(1.dp, palette.outlineVariant),
+    border = BorderStroke(0.75.dp, palette.outlineVariant.copy(alpha = 0.65f)),
   ) {
     Column(
       modifier = Modifier.padding(horizontal = 8.dp, vertical = 12.dp),
       horizontalAlignment = Alignment.CenterHorizontally,
       verticalArrangement = Arrangement.Center,
     ) {
-      Icon(
-        imageVector = icon,
-        contentDescription = label,
-        tint = tint,
-        modifier = Modifier.size(22.dp),
-      )
-      Spacer(modifier = Modifier.height(6.dp))
+      Box(
+        modifier =
+          Modifier.size(38.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(tint.copy(alpha = 0.18f)),
+        contentAlignment = Alignment.Center,
+      ) {
+        Icon(
+          imageVector = icon,
+          contentDescription = label,
+          tint = tint,
+          modifier = Modifier.size(20.dp),
+        )
+      }
+      Spacer(modifier = Modifier.height(7.dp))
       Text(
         text = label,
         style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.Bold,
         color = palette.textPrimary,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,

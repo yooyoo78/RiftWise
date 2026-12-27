@@ -22,12 +22,12 @@ val LocalUserPrefs = staticCompositionLocalOf { UserPreferences() }
 val LocalUiStrings = staticCompositionLocalOf { AppStrings.get(AppLanguage.TH) }
 val LocalInGameMiniMode = staticCompositionLocalOf { false }
 val LocalRiftPalette =
-  staticCompositionLocalOf { riftPaletteFor(AppDarkThemePreset.GRAPHITE) }
+  staticCompositionLocalOf { riftPaletteFor(AppDarkThemePreset.MARVIE_CARBON) }
 val LocalIconSizePreset = staticCompositionLocalOf { IconSizePreset.COMPACT }
 
 /**
- * Clean Drakewise-style subtle border: soft accent hairline by default, or stronger outline when
- * High Contrast Cards is enabled.
+ * Clean Marvie-inspired surface border: ultra-subtle separation by default (relying on surface
+ * contrast), or crisp high-contrast accent outline when High Contrast Cards is enabled.
  */
 @Composable
 fun minimalSurfaceBorder(
@@ -38,13 +38,13 @@ fun minimalSurfaceBorder(
   val palette = LocalRiftPalette.current
   if (!highContrast) {
     return BorderStroke(
-      width = 1.dp,
-      color = (accentColor ?: palette.outline).copy(alpha = if (accentColor != null) 0.28f else 0.45f),
+      width = 0.75.dp,
+      color = (accentColor ?: palette.outline).copy(alpha = if (accentColor != null) 0.18f else 0.24f),
     )
   }
   return BorderStroke(
     width = width,
-    color = accentColor?.copy(alpha = 0.78f) ?: palette.outlineHighContrast,
+    color = accentColor?.copy(alpha = 0.82f) ?: palette.outlineHighContrast,
   )
 }
 
@@ -107,10 +107,10 @@ private fun buildColorScheme(palette: RiftThemePalette, highContrast: Boolean) =
 
 private val DrakewiseShapes =
   Shapes(
-    small = RoundedCornerShape(10.dp),
-    medium = RoundedCornerShape(14.dp),
-    large = RoundedCornerShape(18.dp),
-    extraLarge = RoundedCornerShape(22.dp),
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(20.dp),
+    large = RoundedCornerShape(22.dp),
+    extraLarge = RoundedCornerShape(24.dp),
   )
 
 @Composable

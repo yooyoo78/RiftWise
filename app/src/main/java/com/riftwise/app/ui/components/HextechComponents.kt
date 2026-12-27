@@ -544,39 +544,38 @@ fun WinRatePillsRow(
     verticalAlignment = Alignment.CenterVertically,
   ) {
     Surface(
-      shape = RoundedCornerShape(6.dp),
-      color = palette.surfaceHigh,
-      border = minimalSurfaceBorder(wrColor),
+      shape = RoundedCornerShape(50),
+      color = wrColor.copy(alpha = 0.16f),
     ) {
       Text(
         text = if (language == AppLanguage.TH) "ชนะ $wrText" else "WR $wrText",
         style = MaterialTheme.typography.labelSmall,
-        fontWeight = FontWeight.SemiBold,
+        fontWeight = FontWeight.Bold,
         color = wrColor,
-        modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp),
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
       )
     }
     Surface(
-      shape = RoundedCornerShape(6.dp),
+      shape = RoundedCornerShape(50),
       color = palette.surfaceHigh,
-      border = minimalSurfaceBorder(),
     ) {
       Text(
         text = if (language == AppLanguage.TH) "หยิบ $prText" else "PR $prText",
         style = MaterialTheme.typography.labelSmall,
-        color = palette.textMuted,
-        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+        fontWeight = FontWeight.Medium,
+        color = palette.textSecondary,
+        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
       )
     }
     if (showBanRate) {
       Surface(
-        shape = RoundedCornerShape(6.dp),
-        color = palette.surfaceHigh,
-        border = minimalSurfaceBorder(ThreatCrimson),
+        shape = RoundedCornerShape(50),
+        color = ThreatCrimson.copy(alpha = 0.16f),
       ) {
         Text(
           text = if (language == AppLanguage.TH) "แบน $brText" else "BR $brText",
           style = MaterialTheme.typography.labelSmall,
+          fontWeight = FontWeight.Bold,
           color = ThreatCrimson,
           modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
         )
