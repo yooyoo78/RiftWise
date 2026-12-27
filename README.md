@@ -9,9 +9,23 @@
 
 ---
 
-## 📌 เวอร์ชันปัจจุบัน: v1.4.0 (versionCode 12)
+## 📌 เวอร์ชันปัจจุบัน: v1.5.0 (versionCode 13)
 * **เป้าหมายข้อมูลเกม:** Wild Rift Official Patch 7.3h
 * **ความต้องการระบบ:** Android 8.0 (API Level 26) ขึ้นไป, แนะนำ Android 10+
+
+### 📋 บันทึกการอัปเดตเวอร์ชัน v1.5.0 (Release Checklist)
+- [x] fix(ui): add missing Surface import in RiftCompanionApp
+- [x] fix(ui): place quick actions above hero banner to keep above-the-fold layout
+- [x] feat(ui): redesign theme and layout with Deep Carbon & Pop Contrast (Marvie style)
+- [x] test(meta): fix case-insensitive assertion for Thresh flay tip
+- [x] feat(meta): add B1 MetaTrendsMoversCard, expand curated ability tips, and remove legacy scraper scripts
+- [x] Merge pull request #4 from yooyoo78/feat/standalone-ota-automation
+- [x] Merge pull request #3 from yooyoo78/main
+- [x] chore(data): standalone signed OTA pack #24 (Patch 7.3i)
+- [x] Merge pull request #2 from yooyoo78/feat/standalone-ota-automation
+- [x] feat(ci): standalone OTA patch sync, official overrides, signing & auto-close issue
+- [x] Add files via upload
+- [x] Fix Release Signed APK badge link in README
 
 ### 📋 บันทึกการอัปเดตเวอร์ชัน v1.4.0 (Release Checklist)
 - [x] feat(guide): add A1 per-ability pro tips, A2 explicit item/rune swaps, A3 quick play 3-step & Lv.1–15 skill matrix
