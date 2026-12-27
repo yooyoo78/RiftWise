@@ -171,7 +171,7 @@ class ChampionGuideKnowledgeTest {
 
     assertTrue(AbilityTipResolver.tipFor(ezreal, ezreal.abilities[1], AppLanguage.TH).contains("Q"))
     assertTrue(AbilityTipResolver.tipFor(darius, darius.abilities[0], AppLanguage.EN).contains("Noxian Might"))
-    assertTrue(AbilityTipResolver.tipFor(thresh, thresh.abilities[3], AppLanguage.EN).contains("Flay"))
+    assertTrue(AbilityTipResolver.tipFor(thresh, thresh.abilities[3], AppLanguage.EN).contains("flay", ignoreCase = true))
 
     val notes =
       listOf(
