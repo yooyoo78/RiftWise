@@ -11,6 +11,7 @@ import com.riftwise.app.data.model.DamageType
 import com.riftwise.app.data.model.DataSourceType
 import com.riftwise.app.data.model.JungleGuideResolver
 import com.riftwise.app.data.model.Lane
+import com.riftwise.app.data.model.MetaTrendsBuilder
 import com.riftwise.app.data.model.ObjectiveTimersGuide
 import com.riftwise.app.data.model.PatchChangeEntry
 import com.riftwise.app.data.model.PatchChangeType
@@ -160,5 +161,43 @@ class ChampionGuideKnowledgeTest {
     val highBanScore = ServerMetaSyncParser.computeCompositeScore(50.5, 5.0, 40.0)
     val lowBanScore = ServerMetaSyncParser.computeCompositeScore(50.5, 5.0, 1.0)
     assertTrue(highBanScore > lowBanScore)
+  }
+
+  @Test
+  fun `meta trends builder and expanded curated ability tips work accurately`() {
+    val ezreal = sampleChamp(id = "ezreal", nameEn = "Ezreal", nameTh = "Ezreal").copy(winRatePct = 52.8, pickRatePct = 18.0, banRatePct = 6.0)
+    val darius = sampleChamp(id = "darius", nameEn = "Darius", nameTh = "Darius", role = ChampionRole.FIGHTER, damageType = DamageType.AD).copy(winRatePct = 47.4, pickRatePct = 8.0, banRatePct = 12.0)
+    val thresh = sampleChamp(id = "thresh", nameEn = "Thresh", nameTh = "Thresh", role = ChampionRole.SUPPORT, damageType = DamageType.AP).copy(winRatePct = 51.0, pickRatePct = 10.0, banRatePct = 5.0)
+
+    assertTrue(AbilityTipResolver.tipFor(ezreal, ezreal.abilities[1], AppLanguage.TH).contains("Q"))
+    assertTrue(AbilityTipResolver.tipFor(darius, darius.abilities[0], AppLanguage.EN).contains("Noxian Might"))
+    assertTrue(AbilityTipResolver.tipFor(thresh, thresh.abilities[3], AppLanguage.EN).contains("Flay"))
+
+    val notes =
+      listOf(
+        PatchNoteData(
+          version = "7.3h",
+          releaseDate = "2026-12-15",
+          headlineEn = "Balance",
+          headlineTh = "ปรับสมดุล",
+          summaryEn = "Summary",
+          summaryTh = "สรุป",
+          sourceLabel = "Riot",
+          isActive = true,
+          changes =
+            listOf(
+              PatchChangeEntry("Ezreal", PatchChangeType.BUFF, "Q damage up", "เพิ่มดาเมจ Q"),
+              PatchChangeEntry("Darius", PatchChangeType.NERF, "Passive down", "ลดพาสซีฟ"),
+            ),
+        )
+      )
+
+    val snapshot = MetaTrendsBuilder.build(listOf(ezreal, darius, thresh), notes, limit = 2)
+    assertEquals(2, snapshot.rising.size)
+    assertEquals(2, snapshot.falling.size)
+    assertEquals("ezreal", snapshot.rising.first().champion.id)
+    assertEquals(PatchChangeType.BUFF, snapshot.rising.first().patchTag)
+    assertEquals("darius", snapshot.falling.first().champion.id)
+    assertEquals(PatchChangeType.NERF, snapshot.falling.first().patchTag)
   }
 }

@@ -62,6 +62,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.riftwise.app.data.model.AppLanguage
+import com.riftwise.app.data.model.ChampionData
 import com.riftwise.app.data.model.PatchChangeType
 import com.riftwise.app.data.model.PatchSnapshotSummary
 import com.riftwise.app.data.remote.LiveVersionCheckState
@@ -102,6 +103,8 @@ fun PatchMetaScreen(
   otaStatus: OtaCheckStatus = OtaCheckStatus.Idle,
   liveVersionState: LiveVersionCheckState = LiveVersionCheckState.Idle("7.3f"),
   patchSnapshots: List<PatchSnapshotSummary> = emptyList(),
+  allChampions: List<ChampionData> = emptyList(),
+  onOpenChampionDetail: (String) -> Unit = {},
   onCheckLiveVersion: () -> Unit = {},
   onApplyLiveVersionUpdate: () -> Unit = {},
   onSaveOtaConfig: (repoSlug: String, publicKeyBase64: String, autoCheck: Boolean) -> Unit = { _, _, _ -> },
@@ -316,6 +319,18 @@ fun PatchMetaScreen(
               }
               Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = null, tint = AdvantageEmerald)
             }
+          }
+        }
+
+        // B1 — Meta Trends (Rising / Falling Movers)
+        if (allChampions.isNotEmpty()) {
+          item {
+            MetaTrendsMoversCard(
+              champions = allChampions,
+              patchNotes = homeState.allPatchNotes,
+              lang = lang,
+              onOpenChampionDetail = onOpenChampionDetail,
+            )
           }
         }
 

@@ -757,6 +757,10 @@ fun RiftCompanionApp(appContainer: AppContainer) {
                   otaStatus = otaStatus,
                   liveVersionState = liveVersionState,
                   patchSnapshots = patchSnapshots,
+                  allChampions = championsState.allChampions,
+                  onOpenChampionDetail = { champId ->
+                    navController.navigate(NavRoutes.championDetail(champId))
+                  },
                   onCheckLiveVersion = homePatchVm::checkLiveGameVersion,
                   onApplyLiveVersionUpdate = homePatchVm::applyUpdateFromLiveVersionCheck,
                   onSaveOtaConfig = homePatchVm::saveOtaConfig,

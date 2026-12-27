@@ -41,9 +41,52 @@ object AbilityTipResolver {
         ),
       "smolder" to
         mapOf(
-          "P" to ("เน้นเก็บสแต็กจากมินเนียนและpokeให้ถึงจุดเปลี่ยน 25 / 125 / 225 เพื่อปลดล็อก Execute" to "Prioritize steady stacking via last-hits and pokes toward the 25 / 125 / 225 thresholds."),
+          "P" to ("เน้นเก็บสแต็กจากมินเนียนและ poke ให้ถึงจุดเปลี่ยน 25 / 125 / 225 เพื่อปลดล็อก Execute" to "Prioritize steady stacking via last-hits and pokes toward the 25 / 125 / 225 thresholds."),
           "1" to ("ใช้ Q ลาสมินเนียนหลายตัวพร้อมกันเมื่อถึง 125 สแต็ก และยิงใส่ศัตรูที่ยืนชิดเวฟ" to "Line up Q splashes after 125 stacks to farm waves fast and poke enemies standing close."),
           "3" to ("เก็บ E ไว้หนีการล้วงหรือข้ามกำแพง อย่าใช้พุ่งเข้าไปตรง ๆ ในไฟต์ทีม" to "Save E to escape dives or cross walls instead of flying forward into enemy CC."),
+        ),
+      "ezreal" to
+        mapOf(
+          "1" to ("ใช้ Q โดนเป้าบ่อย ๆ เพื่อลดคูลดาวน์สกิลอื่นทั้งหมด รวมถึง E และ Ult" to "Land Q consistently to reduce all other cooldowns, including your E escape and Ult."),
+          "2" to ("ปา W ใส่เป้าหมายก่อนยิง Q หรือโจมตีปกติเพื่อระเบิดดาเมจโบนัสและคืนมานา" to "Tag enemies or turrets with W before Q or auto-attacking to detonate bonus damage and refund mana."),
+          "3" to ("เก็บ E ไว้หลบสกิล CC หลักของศัตรู อย่า Arcane Shift เข้ากลางไฟต์ถ้ายังไม่เห็นสกิลสำคัญออก" to "Hold E to dodge key CC; never Arcane Shift forward while enemy engage tools are up."),
+        ),
+      "lux" to
+        mapOf(
+          "P" to ("แทรกโจมตีปกติหลังโดนสกิลเพื่อระเบิดเครื่องหมาย Illumination ช่วงต้นเกม" to "Weave an auto-attack after landing spells early to detonate Illumination passive."),
+          "1" to ("ยิง Q ทะลุมินเนียน 1 ตัวเพื่อจับศัตรูที่ยืนหลังเวฟแบบไม่ทันตั้งตัว" to "Thread Q through a single minion to snare enemies standing behind the wave off guard."),
+          "3" to ("เก็บ E เปิดวิสัยทัศน์เช็กพุ่มไม้ก่อนเดินเข้าพื้นที่มืดเสมอ" to "Throw E into unwarded brush to scout safely before face-checking."),
+        ),
+      "darius" to
+        mapOf(
+          "P" to ("รีบเก็บ 5 สแต็ก Hemorrhage ด้วย AA→W→Q เพื่อปลดล็อก Noxian Might ก่อนกด Ult" to "Stack 5 bleeds fast via AA→W→Q to unlock Noxian Might before executing with Ult."),
+          "1" to ("ใช้ W สโลว์ก่อนแล้วถอยระยะให้ขอบนอกของ Q ฟันโดนเพื่อฮีลและทำดาเมจสูงสุด" to "Slow with W and step back so the outer blade of Q hits for full damage and heal."),
+          "3" to ("เก็บ E ไว้ดึงตอนศัตรูพยายามเดินหนีหรือขัดสกิล Dash ของคู่เลน" to "Hold E to cancel enemy dashes or pull targets right as they try to disengage."),
+        ),
+      "thresh" to
+        mapOf(
+          "2" to ("โยน Lantern ช่วยเพื่อนที่ถูกล้วงหรือดึงตัวป่าเข้ามาแก๊งค์แบบไม่ติด Ward" to "Use Lantern to save overextended allies or pull your jungler in for surprise ganks."),
+          "3" to ("ใช้ E (Flay) ผลักขัดจังหวะ Dash และสโลว์ก่อนปา Q จะจับแม่นกว่าปา Q ตรง ๆ" to "Open with E flay to slow and interrupt dashes—it makes landing Q dramatically easier."),
+        ),
+      "caitlyn" to
+        mapOf(
+          "2" to ("วางกับดัก W ใต้ CC ของซัพพอร์ตหรือแนวป้อมศัตรูเพื่อบังคับช่องเดินและยิง Headshot ฟรี" to "Chain traps under ally CC or along turret choke points for guaranteed Headshots."),
+          "3" to ("ใช้ E+Q พร้อมกัน (animation cancel) ขณะถอยหลังเพื่อเพิ่มดาเมจและรักษาระยะปลอดภัย" to "Cast E+Q while retreating to cancel animation time and keep safe spacing."),
+        ),
+      "jinx" to
+        mapOf(
+          "1" to ("สลับเป็นจรวด (Q) เมื่อต้องยิงระยะไกลหรือเคลียร์เวฟ และสลับปืนกลเมื่อดวลเป้าเดี่ยวระยะใกล้" to "Toggle rockets for long-range teamfight splash and minigun for single-target DPS."),
+          "3" to ("วางกับดัก E ปิดทางเข้าหรือใต้เท้าตัวเองเวลาโดนล้วง ไม่ใช่ปาใส่แนวหน้าเปล่า ๆ" to "Place E traps defensively under your feet against divers or to chain ally CC."),
+        ),
+      "vayne" to
+        mapOf(
+          "1" to ("ใช้ Q กลิ้งออกข้างเพื่อหลบสกิลและรีเซ็ตการโจมตีปกติ ไม่ควรกลิ้งพุ่งเข้าหาศัตรูตรง ๆ" to "Tumble sideways to dodge skillshots and reset autos instead of rolling straight in."),
+          "3" to ("เก็บ E (Condemn) ไว้ตอกศัตรูติดกำแพงหรือผลักนักฆ่าที่พุ่งเข้าประชิดตัว" to "Save E for wall stuns or to knock back diving bruisers and assassins."),
+        ),
+      "akali" to
+        mapOf(
+          "2" to ("ใช้ม่านควัน W รีเซ็ตพลังงานและหลบเป้าล็อก แต่ระวังสกิลเปิดวิสัยทัศน์ของศัตรู" to "Drop W shroud to restore energy and reset trades while avoiding True Sight skills."),
+          "3" to ("ปา E ใส่ม่านควัน W ได้เพื่อใช้เป็นจุดยึดกลับมาหนีหรือสลับมุมเข้าไฟต์" to "You can mark your own W shroud with E to create a quick escape anchor."),
         ),
     )
 
@@ -697,5 +740,85 @@ object VideoGuideLinks {
         url = "https://www.youtube.com/results?search_query=Wild+Rift+$encodedName+challenger+guide+7.3",
       ),
     )
+  }
+}
+
+// ============================================================================
+// B1 — Meta Trends (Rising / Falling Movers)
+// ============================================================================
+
+data class MetaTrendMover(
+  val champion: ChampionData,
+  val momentumScore: Double,
+  val patchTag: PatchChangeType?,
+  val reasonTh: String,
+  val reasonEn: String,
+)
+
+data class MetaTrendsSnapshot(
+  val rising: List<MetaTrendMover>,
+  val falling: List<MetaTrendMover>,
+)
+
+object MetaTrendsBuilder {
+  /**
+   * Computes a lightweight Rising / Falling momentum snapshot from current WR/PR/BR
+   * plus the latest patch notes (buff/nerf signals), requiring zero extra network calls.
+   */
+  fun build(
+    champions: List<ChampionData>,
+    patchNotes: List<PatchNoteData>,
+    limit: Int = 5,
+  ): MetaTrendsSnapshot {
+    if (champions.isEmpty()) return MetaTrendsSnapshot(emptyList(), emptyList())
+
+    val latestChanges = patchNotes.firstOrNull { it.isActive }?.changes ?: patchNotes.firstOrNull()?.changes.orEmpty()
+
+    val scored =
+      champions.map { champ ->
+        val matched =
+          latestChanges.firstOrNull { ch ->
+            val t = ch.targetName.lowercase()
+            t.contains(champ.nameEn.lowercase()) ||
+              (champ.nameTh.length >= 2 && t.contains(champ.nameTh.lowercase()))
+          }
+        val patchBoost =
+          when (matched?.changeType) {
+            PatchChangeType.BUFF -> 3.0
+            PatchChangeType.NEW -> 2.0
+            PatchChangeType.NERF -> -3.0
+            else -> 0.0
+          }
+        val score = ((champ.winRatePct - 50.0) * 1.6) + (champ.pickRatePct * 0.08) + (champ.banRatePct * 0.06) + patchBoost
+        val reasonTh =
+          when (matched?.changeType) {
+            PatchChangeType.BUFF -> "เพิ่งได้รับบัฟ • WR ${champ.winRatePct}%"
+            PatchChangeType.NERF -> "เพิ่งโดนเนิร์ฟ • WR ${champ.winRatePct}%"
+            PatchChangeType.NEW -> "ตัวใหม่/ปรับใหญ่ • WR ${champ.winRatePct}%"
+            else ->
+              if (score >= 0.0) "WR ${champ.winRatePct}% • Presence ${(champ.pickRatePct + champ.banRatePct).toInt()}%"
+              else "WR ${champ.winRatePct}% • แนวโน้มชะลอตัว"
+          }
+        val reasonEn =
+          when (matched?.changeType) {
+            PatchChangeType.BUFF -> "Recently buffed • WR ${champ.winRatePct}%"
+            PatchChangeType.NERF -> "Recently nerfed • WR ${champ.winRatePct}%"
+            PatchChangeType.NEW -> "New / reworked • WR ${champ.winRatePct}%"
+            else ->
+              if (score >= 0.0) "WR ${champ.winRatePct}% • Presence ${(champ.pickRatePct + champ.banRatePct).toInt()}%"
+              else "WR ${champ.winRatePct}% • Cooling off"
+          }
+        MetaTrendMover(
+          champion = champ,
+          momentumScore = Math.round(score * 10.0) / 10.0,
+          patchTag = matched?.changeType,
+          reasonTh = reasonTh,
+          reasonEn = reasonEn,
+        )
+      }
+
+    val rising = scored.sortedByDescending { it.momentumScore }.take(limit)
+    val falling = scored.sortedBy { it.momentumScore }.take(limit)
+    return MetaTrendsSnapshot(rising = rising, falling = falling)
   }
 }

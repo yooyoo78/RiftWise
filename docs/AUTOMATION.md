@@ -17,7 +17,7 @@
 > 3. `tools/build_standalone_pack.py` สร้างและเซ็น `data-pack/wrai/{manifest.json,patch_pack.json}` (+ คัดลอกไปยัง `app/src/main/assets/data/patch_pack.json`) โดยใช้ secret **`PACK_SIGNING_KEY_PEM`** และตรวจสอบกับ `tools/pack_public_key.pem` (fail closed ถ้าไม่มีหรือคีย์ไม่ตรง)
 > 4. `tools/validate_pack.py` ตรวจลายเซ็นและ SHA-256 ก่อน commit/push และ **ปิด Issue `New Wild Rift patch <patch> detected` ให้อัตโนมัติ**
 >
-> **Secret ที่ต้องตั้งใน Settings → Secrets and variables → Actions ของ `yooyoo78/RiftWise`:** `PACK_SIGNING_KEY_PEM` (ECDSA P-256 private key PEM ที่คู่กับ `tools/pack_public_key.pem`). เอกสารด้านล่างและสคริปต์เก่า (`build_drakewise.sh`, `build_wrai.sh`, `build_wrai_pack.py`, `import_wrtruemeta.py`, `sync_standalone_pack.py`) คงไว้เพื่ออ้างอิงประวัติเท่านั้น
+> **Secret ที่ต้องตั้งใน Settings → Secrets and variables → Actions ของ `yooyoo78/RiftWise`:** `PACK_SIGNING_KEY_PEM` (ECDSA P-256 private key PEM ที่คู่กับ `tools/pack_public_key.pem`). สคริปต์ legacy เก่าที่อ้างอิง repo `wildrift-scraper-private` (`build_drakewise.sh`, `build_wrai.sh`, `build_wrai_pack.py`, `import_wrtruemeta.py`) **ถูกลบออกจาก `tools/` แล้ว** และเอกสารด้านล่างคงไว้เพื่ออ้างอิงประวัติเท่านั้น
 - กฎ: ห้ามแตะ `secret.txt` • ถ้าขั้นใดล้มเหลวให้หยุด ไม่ push (fail closed) • ห้ามใช้ข้อมูล wrmeta.net • ข้อมูลทางการของ Riot ทับข้อมูลชุมชนเสมอ (ทำเป็นขั้นสุดท้าย) • ห้าม commit คีย์ส่วนตัว/โทเคน
 
 ---
