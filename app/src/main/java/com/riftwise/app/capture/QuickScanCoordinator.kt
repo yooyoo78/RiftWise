@@ -92,6 +92,18 @@ class QuickScanCoordinator(
     _openLiveCoachRequested.value = false
   }
 
+  private val _openAnalyzerRequested = MutableStateFlow(false)
+  val openAnalyzerRequested: StateFlow<Boolean> = _openAnalyzerRequested.asStateFlow()
+
+  /** Asks the full app (main window or overlay full-app window) to open the 1v5 Analyzer. */
+  fun requestOpenAnalyzer() {
+    _openAnalyzerRequested.value = true
+  }
+
+  fun consumeOpenAnalyzerRequest() {
+    _openAnalyzerRequested.value = false
+  }
+
   fun openSheet() {
     _captureTarget.value = CaptureTarget.QUICK_SCAN_SHEET
     _uiState.update { it.copy(isSheetOpen = true) }

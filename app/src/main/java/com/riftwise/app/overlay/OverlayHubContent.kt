@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.CameraAlt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloseFullscreen
 import androidx.compose.material.icons.filled.DragIndicator
+import androidx.compose.material.icons.filled.Groups
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.CircularProgressIndicator
@@ -441,6 +442,20 @@ fun OverlayHubRootContent(
                       },
                       onInputFocusChanged = onInputFocusChanged,
                       draftReport = draftState.report,
+                    )
+                  }
+
+                  OverlayHubTab.ONE_V_FIVE -> {
+                    OverlayOneVFiveCard(
+                      state = analyzerState,
+                      preferences = prefs,
+                      onGoToScan = { appContainer.overlayHubCoordinator.selectTab(OverlayHubTab.SCAN) },
+                      onOpenFullAnalyzer = {
+                        appContainer.touchSessionActivity()
+                        analyzerVm.syncSharedContext()
+                        appContainer.quickScanCoordinator.requestOpenAnalyzer()
+                        onOpenMainApp()
+                      },
                     )
                   }
                 }
@@ -904,14 +919,19 @@ private fun OverlayCuratedBottomBar(
         if (language == AppLanguage.TH) "สแกน" else "Scan",
       ),
       Triple(
+        OverlayHubTab.ONE_V_FIVE,
+        Icons.Default.Groups,
+        OverlayHubTab.ONE_V_FIVE.displayLabel(language),
+      ),
+      Triple(
         OverlayHubTab.COACH,
         Icons.Default.AutoAwesome,
-        if (language == AppLanguage.TH) "AI โค้ช" else "AI Coach",
+        if (language == AppLanguage.TH) "โค้ช" else "Coach",
       ),
       Triple(
         OverlayHubTab.COUNTER_BUILD,
         Icons.Default.Security,
-        if (language == AppLanguage.TH) "แก้ทาง/ของ" else "Counter",
+        if (language == AppLanguage.TH) "แก้ทาง" else "Counter",
       ),
     )
 
@@ -919,9 +939,9 @@ private fun OverlayCuratedBottomBar(
     modifier =
       Modifier.fillMaxWidth()
         .background(palette.surface.copy(alpha = 0.96f))
-        .padding(horizontal = 8.dp, vertical = 6.dp)
+        .padding(horizontal = 6.dp, vertical = 6.dp)
         .testTag("overlay_hub_bottom_bar"),
-    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    horizontalArrangement = Arrangement.spacedBy(4.dp),
     verticalAlignment = Alignment.CenterVertically,
   ) {
     items.forEach { (tab, icon, label) ->
