@@ -57,6 +57,8 @@ import com.riftwise.app.data.local.UserPreferences
 import com.riftwise.app.data.model.AppLanguage
 import com.riftwise.app.data.model.OverlayHubTab
 import com.riftwise.app.ui.components.ChampionCrestAvatar
+import com.riftwise.app.ui.components.ScanConfirmPanel
+import com.riftwise.app.ui.components.ScanLanePicker
 import com.riftwise.app.ui.components.rememberSafePickVisualMediaLauncher
 import com.riftwise.app.ui.components.rememberSafeScreenCaptureStarter
 import com.riftwise.app.ui.theme.AdvantageEmerald
@@ -180,6 +182,31 @@ fun OverlayScanCard(
             )
           }
         }
+
+        // Pre-capture lane picker: last-used lane preselected, one tap = pick lane + scan
+        Text(
+          text =
+            if (state.isQuickCaptureActive) {
+              if (lang == AppLanguage.TH) "เลนของฉัน — แตะเพื่อสแกน" else "My lane — tap to scan"
+            } else {
+              if (lang == AppLanguage.TH) "เลือกเลนของฉันก่อนแคป" else "Pick my lane before capture"
+            },
+          style = MaterialTheme.typography.labelSmall,
+          color = palette.textSecondary,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
+        )
+        ScanLanePicker(
+          selected = state.preCaptureLane,
+          language = lang,
+          tagPrefix = "overlay_scan_lane",
+          onPickLane = { lane ->
+            coordinator.selectPreCaptureLane(lane)
+            if (state.isQuickCaptureActive && state.countdownSeconds == null && !state.isScanning) {
+              onStartCountdownScan()
+            }
+          },
+        )
 
         if (!state.isQuickCaptureActive) {
           Row(
@@ -343,9 +370,28 @@ fun OverlayScanCard(
       }
     }
 
-    // 2. 3-Line Concise Status / Results Summary Card
+    // 2. Confirm screen (scan waits for the user) or compact status / results summary
     val res = state.scanResult?.takeIf { it.allies.isNotEmpty() || it.enemies.isNotEmpty() }
-    Surface(
+    val pendingAssignment = state.laneAssignment
+    if (state.awaitingConfirmation && res != null && pendingAssignment != null && !state.isScanning) {
+      ScanConfirmPanel(
+        myChampion = res.myChampion,
+        allies = res.allies,
+        enemies = res.enemies,
+        assignment = pendingAssignment,
+        language = lang,
+        onSetMyLane = coordinator::setDetectedLane,
+        onSetMyChampion = coordinator::setDetectedMyChampion,
+        onSetAllyLane = coordinator::setAllyLane,
+        onSetEnemyLane = coordinator::setEnemyLane,
+        onRemoveAlly = coordinator::removeDetectedAlly,
+        onRemoveEnemy = coordinator::removeDetectedEnemy,
+        onConfirm = {
+          if (coordinator.confirmDetectedRoster()) onNavigateTab(OverlayHubTab.ONE_V_FIVE)
+        },
+        onDiscard = coordinator::discardPendingScan,
+      )
+    } else Surface(
       shape = RoundedCornerShape(14.dp),
       color = palette.surface,
       border =
@@ -484,8 +530,26 @@ fun OverlayScanCard(
 
           Row(
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
           ) {
+            OutlinedButton(
+              onClick = { onNavigateTab(OverlayHubTab.ONE_V_FIVE) },
+              border = minimalSurfaceBorder(palette.primary),
+              colors =
+                ButtonDefaults.outlinedButtonColors(
+                  containerColor = palette.surfaceHigh,
+                ),
+              contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
+              modifier = Modifier.weight(1f).testTag("overlay_scan_to_1v5"),
+            ) {
+              Text(
+                text = "1v5",
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = palette.primaryBright,
+                maxLines = 1,
+              )
+            }
             OutlinedButton(
               onClick = { onNavigateTab(OverlayHubTab.COUNTER_BUILD) },
               border = minimalSurfaceBorder(palette.secondary),
@@ -493,11 +557,11 @@ fun OverlayScanCard(
                 ButtonDefaults.outlinedButtonColors(
                   containerColor = palette.surfaceHigh,
                 ),
-              contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+              contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
               modifier = Modifier.weight(1f).testTag("overlay_scan_to_counter"),
             ) {
               Text(
-                text = if (lang == AppLanguage.TH) "ดูไอเทมแก้ทาง" else "Counter Build",
+                text = if (lang == AppLanguage.TH) "แก้ทาง" else "Counter",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = palette.secondarySoft,
@@ -511,11 +575,11 @@ fun OverlayScanCard(
                 ButtonDefaults.outlinedButtonColors(
                   containerColor = palette.surfaceHigh,
                 ),
-              contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
+              contentPadding = PaddingValues(horizontal = 6.dp, vertical = 4.dp),
               modifier = Modifier.weight(1f).testTag("overlay_scan_to_coach"),
             ) {
               Text(
-                text = if (lang == AppLanguage.TH) "ถาม AI โค้ช" else "Ask AI Coach",
+                text = if (lang == AppLanguage.TH) "โค้ช" else "Coach",
                 style = MaterialTheme.typography.labelSmall,
                 fontWeight = FontWeight.Bold,
                 color = palette.secondary,

@@ -213,6 +213,20 @@ fun QuickScanBottomSheet(
             }
           }
 
+          Text(
+            text =
+              if (language == AppLanguage.TH) "เลนของฉัน (ใช้แทนที่ AI เดา)"
+              else "My lane (overrides the AI guess)",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+          ScanLanePicker(
+            selected = state.preCaptureLane,
+            language = language,
+            onPickLane = coordinator::selectPreCaptureLane,
+            tagPrefix = "quick_scan_lane",
+          )
+
           if (!state.isQuickCaptureActive) {
             Button(
               onClick = { requestQuickCaptureStart() },
@@ -499,8 +513,32 @@ fun QuickScanBottomSheet(
         }
       }
 
-      // Detected Roster + Auto-Apply + Routing to 1v5 / Draft / AI Coach
-      state.scanResult?.takeIf { it.allies.isNotEmpty() || it.enemies.isNotEmpty() }?.let { res ->
+      // Confirm screen: nothing is sent to 1v5 / Draft / AI Coach until the user confirms
+      val pendingRes = state.scanResult?.takeIf { it.allies.isNotEmpty() || it.enemies.isNotEmpty() }
+      val pendingAssignment = state.laneAssignment
+      if (state.awaitingConfirmation && pendingRes != null && pendingAssignment != null && !state.isScanning) {
+        ScanConfirmPanel(
+          myChampion = pendingRes.myChampion,
+          allies = pendingRes.allies,
+          enemies = pendingRes.enemies,
+          assignment = pendingAssignment,
+          language = language,
+          onSetMyLane = coordinator::setDetectedLane,
+          onSetMyChampion = coordinator::setDetectedMyChampion,
+          onSetAllyLane = coordinator::setAllyLane,
+          onSetEnemyLane = coordinator::setEnemyLane,
+          onRemoveAlly = coordinator::removeDetectedAlly,
+          onRemoveEnemy = coordinator::removeDetectedEnemy,
+          onConfirm = { coordinator.confirmDetectedRoster() },
+          onDiscard = coordinator::discardPendingScan,
+        )
+      }
+
+      // Detected Roster (after Confirm) + Routing to 1v5 / Draft / AI Coach
+      state.scanResult
+        ?.takeIf { !state.awaitingConfirmation }
+        ?.takeIf { it.allies.isNotEmpty() || it.enemies.isNotEmpty() }
+        ?.let { res ->
         Surface(
           shape = MaterialTheme.shapes.medium,
           color = palette.surfaceHigh,

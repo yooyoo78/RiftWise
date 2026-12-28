@@ -12,6 +12,9 @@ import com.riftwise.app.data.model.ChampionData
 import com.riftwise.app.data.model.Lane
 import com.riftwise.app.data.repository.GameDataRepository
 import com.riftwise.app.domain.ChampionScanMatchResult
+import com.riftwise.app.domain.ScanLaneAssignment
+import com.riftwise.app.domain.ScanLaneCandidate
+import com.riftwise.app.domain.ScanLaneResolver
 import kotlin.math.max
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
@@ -46,6 +49,12 @@ data class QuickScanUiState(
   val errorMessage: String? = null,
   val autoAppliedToAllModes: Boolean = false,
   val lastCaptureSummary: String? = null,
+  /** Lane the user picked before capturing (persisted as the last-used scan lane). */
+  val preCaptureLane: Lane? = null,
+  /** Editable lanes for the scanned roster, shown on the confirm screen. */
+  val laneAssignment: ScanLaneAssignment? = null,
+  /** True while a scan result waits for the user's Confirm before it is sent anywhere. */
+  val awaitingConfirmation: Boolean = false,
 )
 
 class QuickScanCoordinator(
@@ -74,6 +83,22 @@ class QuickScanCoordinator(
 
   @Volatile var lastPostGameBitmap: Bitmap? = null
     private set
+
+  init {
+    scope.launch {
+      runCatching { preferencesRepository.preferencesFlow.first() }
+        .getOrNull()
+        ?.lastScanLaneId
+        ?.let { id -> Lane.entries.firstOrNull { it.name == id } }
+        ?.let { saved -> _uiState.update { if (it.preCaptureLane == null) it.copy(preCaptureLane = saved) else it } }
+    }
+  }
+
+  /** Picks the user's lane before capture; it always overrides the AI lane guess for "me". */
+  fun selectPreCaptureLane(lane: Lane) {
+    _uiState.update { it.copy(preCaptureLane = lane) }
+    scope.launch { runCatching { preferencesRepository.setLastScanLane(lane) } }
+  }
 
   fun setCaptureTarget(target: CaptureTarget) {
     _captureTarget.value = target
@@ -208,12 +233,63 @@ class QuickScanCoordinator(
         allies = updatedAllies,
         enemies = updatedEnemies,
       )
-    applyAndStore(updated)
+    stageOrApply(updated)
   }
 
+  /** User override of their own lane on the confirm screen. */
   fun setDetectedLane(lane: Lane) {
     val current = _uiState.value.scanResult ?: return
-    applyAndStore(current.copy(detectedLane = lane))
+    val assignment = _uiState.value.laneAssignment
+    val updatedAssignment =
+      if (assignment != null) ScanLaneResolver.overrideMyLane(assignment, lane)
+      else buildAssignment(current, userLane = lane)
+    _uiState.update {
+      it.copy(
+        scanResult = current.copy(detectedLane = lane),
+        laneAssignment = updatedAssignment,
+        preCaptureLane = lane,
+      )
+    }
+    scope.launch { runCatching { preferencesRepository.setLastScanLane(lane) } }
+    if (!_uiState.value.awaitingConfirmation) applyAndStore(_uiState.value.scanResult ?: return)
+  }
+
+  fun setAllyLane(championId: String, lane: Lane?) {
+    val assignment = _uiState.value.laneAssignment ?: return
+    _uiState.update { it.copy(laneAssignment = ScanLaneResolver.reassignAlly(assignment, championId, lane)) }
+  }
+
+  fun setEnemyLane(championId: String, lane: Lane?) {
+    val assignment = _uiState.value.laneAssignment ?: return
+    _uiState.update { it.copy(laneAssignment = ScanLaneResolver.reassignEnemy(assignment, championId, lane)) }
+  }
+
+  /**
+   * Sends the confirmed roster to 1v5 / Draft / AI Coach. The user's lane (confirm screen or
+   * pre-capture pick) is what gets sent for "me". Returns false when nothing could be sent.
+   */
+  fun confirmDetectedRoster(): Boolean {
+    val state = _uiState.value
+    val result = state.scanResult ?: return false
+    val assignment = state.laneAssignment ?: buildAssignment(result, userLane = state.preCaptureLane)
+    val myLane = assignment.myLane ?: return false
+    val confirmed = result.copy(detectedLane = myLane)
+    _uiState.update { it.copy(laneAssignment = assignment, awaitingConfirmation = false) }
+    applyAndStore(confirmed)
+    return true
+  }
+
+  /** Drops a scan that has not been confirmed yet (nothing was sent). */
+  fun discardPendingScan() {
+    _uiState.update {
+      it.copy(
+        awaitingConfirmation = false,
+        scanResult = null,
+        laneAssignment = null,
+        autoAppliedToAllModes = false,
+        lastCaptureSummary = null,
+      )
+    }
   }
 
   fun removeDetectedAlly(champId: String) {
@@ -221,7 +297,7 @@ class QuickScanCoordinator(
     val updatedAllies = current.allies.filterNot { it.id == champId }
     val updatedMyChamp =
       if (current.myChampion?.id == champId) updatedAllies.firstOrNull() else current.myChampion
-    applyAndStore(
+    stageOrApply(
       current.copy(
         allies = updatedAllies,
         myChampion = updatedMyChamp,
@@ -233,7 +309,7 @@ class QuickScanCoordinator(
   fun removeDetectedEnemy(champId: String) {
     val current = _uiState.value.scanResult ?: return
     val updatedEnemies = current.enemies.filterNot { it.id == champId }
-    applyAndStore(
+    stageOrApply(
       current.copy(
         enemies = updatedEnemies,
         skippedUnpickedCount = current.skippedUnpickedCount + 1,
@@ -251,7 +327,10 @@ class QuickScanCoordinator(
     }
   }
 
+  @Volatile private var lastLanguage: AppLanguage = AppLanguage.TH
+
   private fun handleOutcome(outcome: ScreenScanOutcome, language: AppLanguage) {
+    lastLanguage = language
     when (outcome) {
       is ScreenScanOutcome.Success -> {
         val res = outcome.result
@@ -270,7 +349,7 @@ class QuickScanCoordinator(
             )
           }
         } else {
-          applyAndStore(res, language)
+          stageForConfirmation(res, language)
         }
       }
       is ScreenScanOutcome.Failure -> {
@@ -285,9 +364,56 @@ class QuickScanCoordinator(
     }
   }
 
+  private fun buildAssignment(result: ChampionScanMatchResult, userLane: Lane?): ScanLaneAssignment =
+    ScanLaneResolver.resolve(
+      myChampion = result.myChampion?.let { ScanLaneCandidate(it.id, it.lanes) },
+      userLane = userLane,
+      aiLane = result.aiDetectedLane,
+      allies = result.allies.map { ScanLaneCandidate(it.id, it.lanes) },
+      enemies = result.enemies.map { ScanLaneCandidate(it.id, it.lanes) },
+    )
+
+  /** Holds a fresh scan on the confirm screen; nothing is sent until [confirmDetectedRoster]. */
+  private fun stageForConfirmation(result: ChampionScanMatchResult, language: AppLanguage) {
+    val assignment = buildAssignment(result, userLane = _uiState.value.preCaptureLane)
+    val staged = assignment.myLane?.let { result.copy(detectedLane = it) } ?: result
+    _uiState.update {
+      it.copy(
+        isScanning = false,
+        scanResult = staged,
+        laneAssignment = assignment,
+        awaitingConfirmation = true,
+        errorMessage = null,
+        autoAppliedToAllModes = false,
+        lastCaptureSummary = rosterSummary(staged, language),
+      )
+    }
+  }
+
+  /** Roster edits stay on the confirm screen while pending; after Confirm they apply directly. */
+  private fun stageOrApply(updated: ChampionScanMatchResult) {
+    val state = _uiState.value
+    if (state.awaitingConfirmation) {
+      val userLane = state.laneAssignment?.myLane ?: state.preCaptureLane
+      val assignment = buildAssignment(updated, userLane = userLane)
+      _uiState.update { it.copy(scanResult = updated, laneAssignment = assignment) }
+    } else {
+      applyAndStore(updated)
+    }
+  }
+
+  private fun rosterSummary(result: ChampionScanMatchResult, language: AppLanguage): String =
+    if (language == AppLanguage.TH) {
+      "ฝั่งเรา ${result.allies.size} • ฝั่งตรงข้าม ${result.enemies.size}" +
+        if (result.skippedUnpickedCount > 0) " (ข้ามช่องว่าง ${result.skippedUnpickedCount})" else ""
+    } else {
+      "Allies ${result.allies.size} • Enemies ${result.enemies.size}" +
+        if (result.skippedUnpickedCount > 0) " (skipped ${result.skippedUnpickedCount} empty)" else ""
+    }
+
   private fun applyAndStore(
     result: ChampionScanMatchResult,
-    language: AppLanguage = AppLanguage.TH,
+    language: AppLanguage = lastLanguage,
   ) {
     val allyIds = result.allies.map { it.id }
     val enemyIds = result.enemies.map { it.id }
@@ -297,14 +423,7 @@ class QuickScanCoordinator(
       allyIds,
       enemyIds,
     )
-    val summary =
-      if (language == AppLanguage.TH) {
-        "ฝั่งเรา ${result.allies.size} • ฝั่งตรงข้าม ${result.enemies.size}" +
-          if (result.skippedUnpickedCount > 0) " (ข้ามช่องว่าง ${result.skippedUnpickedCount})" else ""
-      } else {
-        "Allies ${result.allies.size} • Enemies ${result.enemies.size}" +
-          if (result.skippedUnpickedCount > 0) " (skipped ${result.skippedUnpickedCount} empty)" else ""
-      }
+    val summary = rosterSummary(result, language)
     _uiState.update {
       it.copy(
         isScanning = false,

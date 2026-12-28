@@ -82,6 +82,8 @@ data class UserPreferences(
   val autoEndProcessMinutes: Int = 20,
   val recentChampionIds: List<String> = emptyList(),
   val customAiModelIds: List<String> = emptyList(),
+  /** Lane the user last picked before a capture (blank = never picked). */
+  val lastScanLaneId: String = "",
 )
 
 class PreferencesRepository(private val context: Context) {
@@ -124,6 +126,7 @@ class PreferencesRepository(private val context: Context) {
     val AUTO_END_PROCESS_MINUTES = intPreferencesKey("auto_end_process_minutes")
     val RECENT_CHAMPION_IDS = stringPreferencesKey("recent_champion_ids")
     val CUSTOM_AI_MODEL_IDS = stringPreferencesKey("custom_ai_model_ids")
+    val LAST_SCAN_LANE_ID = stringPreferencesKey("last_scan_lane_id")
   }
 
   val preferencesFlow: Flow<UserPreferences> =
@@ -190,6 +193,7 @@ class PreferencesRepository(private val context: Context) {
         autoEndProcessMinutes = (prefs[Keys.AUTO_END_PROCESS_MINUTES] ?: 20).coerceIn(0, 120),
         recentChampionIds = recentList,
         customAiModelIds = customModels,
+        lastScanLaneId = prefs[Keys.LAST_SCAN_LANE_ID] ?: "",
       )
     }
 
@@ -315,6 +319,10 @@ class PreferencesRepository(private val context: Context) {
       }
       prefs[Keys.LAST_SELECTED_LANE_ID] = lane.name
     }
+  }
+
+  suspend fun setLastScanLane(lane: Lane) {
+    context.dataStore.edit { it[Keys.LAST_SCAN_LANE_ID] = lane.name }
   }
 
   suspend fun setLastSelectedLane(lane: Lane) {
