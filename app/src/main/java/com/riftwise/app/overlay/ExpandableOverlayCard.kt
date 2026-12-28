@@ -103,6 +103,28 @@ fun ExpandableOverlayCard(
           modifier = Modifier.weight(1f),
         )
         trailing?.invoke(this)
+        if (canExpand) {
+          Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = if (tag != null) Modifier.testTag("${tag}_more") else Modifier,
+          ) {
+            Text(
+              text =
+                if (expanded) overlayText(language, "ย่อ", "Less")
+                else overlayText(language, "ดูเพิ่ม", "See more"),
+              style = MaterialTheme.typography.labelSmall,
+              fontWeight = FontWeight.SemiBold,
+              color = palette.secondary,
+              maxLines = 1,
+            )
+            Icon(
+              imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
+              contentDescription = null,
+              tint = palette.secondary,
+              modifier = Modifier.size(14.dp),
+            )
+          }
+        }
       }
 
       if (summary.isNotBlank()) {
@@ -122,29 +144,6 @@ fun ExpandableOverlayCard(
 
       if (expanded) {
         expandedContent?.invoke(this)
-      }
-
-      if (canExpand) {
-        Row(
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(2.dp),
-          modifier = if (tag != null) Modifier.testTag("${tag}_more") else Modifier,
-        ) {
-          Text(
-            text =
-              if (expanded) overlayText(language, "ย่อ", "Show less")
-              else overlayText(language, "ดูเพิ่ม", "See more"),
-            style = MaterialTheme.typography.labelSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = palette.secondary,
-          )
-          Icon(
-            imageVector = if (expanded) Icons.Default.KeyboardArrowUp else Icons.Default.KeyboardArrowDown,
-            contentDescription = null,
-            tint = palette.secondary,
-            modifier = Modifier.size(14.dp),
-          )
-        }
       }
     }
   }

@@ -410,6 +410,58 @@ fun OverlayCoachCard(
       }
     }
 
+    // AI mode: quick ask box sits right under the selectors so it is always reachable
+    if (subMode == 1) {
+      Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(5.dp),
+      ) {
+        OutlinedTextField(
+          value = askDraft,
+          onValueChange = { askDraft = it },
+          placeholder = {
+            Text(
+              text = if (lang == AppLanguage.TH) "ถามโค้ชสั้นๆ..." else "Quick ask...",
+              style = MaterialTheme.typography.labelSmall,
+            )
+          },
+          singleLine = true,
+          keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+          keyboardActions =
+            KeyboardActions(
+              onSend = {
+                val q = askDraft.trim()
+                if (q.isNotEmpty()) {
+                  onAskGemini(q)
+                  askDraft = ""
+                }
+              }
+            ),
+          modifier =
+            Modifier.weight(1f)
+              .testTag("overlay_coach_quick_input")
+              .onFocusChanged { onInputFocusChanged(it.isFocused) },
+        )
+        IconButton(
+          onClick = {
+            val q = askDraft.trim()
+            if (q.isNotEmpty()) {
+              onAskGemini(q)
+              askDraft = ""
+            }
+          },
+          modifier = Modifier.minimumInteractiveComponentSize().testTag("overlay_coach_send_button"),
+        ) {
+          Icon(
+            Icons.AutoMirrored.Filled.Send,
+            contentDescription = "Send",
+            tint = palette.secondary,
+          )
+        }
+      }
+    }
+
     // 2. Compact spotlight: title + 2-line summary, tap to expand in place (no clipped text)
     ExpandableOverlayCard(
       title = spotlightTitle,
@@ -593,57 +645,6 @@ fun OverlayCoachCard(
               color = palette.secondary,
               maxLines = 1,
               modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp),
-            )
-          }
-        }
-      }
-
-      if (subMode == 1) {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(5.dp),
-        ) {
-          OutlinedTextField(
-            value = askDraft,
-            onValueChange = { askDraft = it },
-            placeholder = {
-              Text(
-                text = if (lang == AppLanguage.TH) "ถามโค้ชสั้นๆ..." else "Quick ask...",
-                style = MaterialTheme.typography.labelSmall,
-              )
-            },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
-            keyboardActions =
-              KeyboardActions(
-                onSend = {
-                  val q = askDraft.trim()
-                  if (q.isNotEmpty()) {
-                    onAskGemini(q)
-                    askDraft = ""
-                  }
-                }
-              ),
-            modifier =
-              Modifier.weight(1f)
-                .testTag("overlay_coach_quick_input")
-                .onFocusChanged { onInputFocusChanged(it.isFocused) },
-          )
-          IconButton(
-            onClick = {
-              val q = askDraft.trim()
-              if (q.isNotEmpty()) {
-                onAskGemini(q)
-                askDraft = ""
-              }
-            },
-            modifier = Modifier.minimumInteractiveComponentSize().testTag("overlay_coach_send_button"),
-          ) {
-            Icon(
-              Icons.AutoMirrored.Filled.Send,
-              contentDescription = "Send",
-              tint = palette.secondary,
             )
           }
         }

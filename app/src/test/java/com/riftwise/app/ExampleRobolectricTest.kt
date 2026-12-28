@@ -618,6 +618,7 @@ class ExampleRobolectricTest {
 
       assertEquals("kaisa", result.myChampion?.id)
       assertEquals(Lane.DRAGON, result.detectedLane)
+      assertEquals(Lane.DRAGON, result.aiDetectedLane)
       assertEquals(listOf("kaisa", "lee_sin"), result.allies.map { it.id })
       assertEquals(listOf("dr_mundo", "ahri"), result.enemies.map { it.id })
       assertTrue(result.skippedUnpickedCount >= 6)
