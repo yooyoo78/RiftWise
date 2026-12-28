@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -154,11 +155,11 @@ fun OverlayCounterBuildCard(
       if (state.enemyMatchups.isEmpty()) {
         Text(
           text =
-            if (lang == AppLanguage.TH) "แตะ '+ใส่ศัตรู' หรือสแกนทีมตรงข้ามเพื่อปรับไอเทม"
-            else "Tap '+Enemies' or scan opponents to adapt build",
+            if (lang == AppLanguage.TH) "ใส่ศัตรูหรือสแกนทีมตรงข้าม"
+            else "Add enemies or scan opponents",
           style = MaterialTheme.typography.labelSmall,
           color = palette.textSecondary,
-          maxLines = 1,
+          maxLines = 2,
           overflow = TextOverflow.Ellipsis,
           modifier = Modifier.weight(1f),
         )
@@ -300,71 +301,48 @@ fun OverlayCounterBuildCard(
       }
     }
 
-    // 2. 3-Line Counter Callout Card
-    Surface(
-      shape = RoundedCornerShape(14.dp),
-      color = palette.surface,
-      border = minimalSurfaceBorder(if (focusedMatchup != null) ThreatCrimson else null, width = 1.4.dp),
-      modifier = Modifier.fillMaxWidth().testTag("overlay_counter_summary_card"),
-    ) {
-      Column(
-        modifier = Modifier.fillMaxWidth().padding(11.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-      ) {
-        if (focusedMatchup != null) {
-          val line1 =
-            "${focusedMatchup.enemy.displayName(lang)} • ${if (lang == AppLanguage.TH) focusedMatchup.verdict.labelTh else focusedMatchup.verdict.labelEn} (${focusedMatchup.dangerAbilities(lang)})"
-          val line2 = focusedMatchup.tacticalTip(lang)
-          val line3 =
-            if (lang == AppLanguage.TH) "จังหวะระวัง: ${focusedMatchup.keySpike(lang)}"
-            else "Spike: ${focusedMatchup.keySpike(lang)}"
+    // 2. Compact counter callout: title + 2-line tip, tap to expand for danger skills & spike
+    if (focusedMatchup != null) {
+      val verdictLabel =
+        if (lang == AppLanguage.TH) focusedMatchup.verdict.labelTh else focusedMatchup.verdict.labelEn
+      ExpandableOverlayCard(
+        title = "${focusedMatchup.enemy.displayName(lang)} • $verdictLabel",
+        summary = focusedMatchup.tacticalTip(lang),
+        language = lang,
+        accent = WarningAmber,
+        borderColor = ThreatCrimson,
+        borderWidth = 1.4.dp,
+        tag = "overlay_counter_summary_card",
+        stateKey = "overlay_counter_summary_${focusedMatchup.enemy.id}",
+        expandedContent = {
           Text(
-            text = line1,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = WarningAmber,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-          )
-          Text(
-            text = "$line2\n$line3",
+            text = overlayText(lang, "สกิลอันตราย: ", "Danger: ") + focusedMatchup.dangerAbilities(lang),
             style = MaterialTheme.typography.bodySmall,
-            color = palette.textPrimary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-          )
-        } else {
-          val myChampName =
-            state.selectedChampion?.displayName(lang) ?: (if (lang == AppLanguage.TH) "ตัวหลัก" else "Champion")
-          val adaptLine =
-            state.smartBuild?.buildDiff?.let {
-              if (lang == AppLanguage.TH) it.adaptationHeadlineTh else it.adaptationHeadlineEn
-            } ?: ""
-          Text(
-            text =
-              if (lang == AppLanguage.TH) "บิลด์มาตรฐาน: $myChampName"
-              else "Core Loadout: $myChampName",
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = palette.primaryBright,
-            maxLines = 1,
+            color = WarningAmber,
           )
           Text(
-            text =
-              adaptLine.ifBlank {
-                if (lang == AppLanguage.TH) {
-                  "ใส่รายชื่อศัตรูด้านบน หรือสแกนหน้าจอเพื่อให้ระบบสลับไอเทมแก้ทางให้อัตโนมัติ"
-                } else {
-                  "Pick enemies above or run Clean Scan to adapt counter items automatically."
-                }
-              },
+            text = overlayText(lang, "จังหวะระวัง: ", "Spike: ") + focusedMatchup.keySpike(lang),
             style = MaterialTheme.typography.bodySmall,
             color = palette.textSecondary,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
           )
-        }
-      }
+        },
+      )
+    } else {
+      val myChampName =
+        state.selectedChampion?.displayName(lang) ?: overlayText(lang, "ตัวหลัก", "Champion")
+      val adaptLine =
+        state.smartBuild?.buildDiff?.let {
+          if (lang == AppLanguage.TH) it.adaptationHeadlineTh else it.adaptationHeadlineEn
+        } ?: ""
+      ExpandableOverlayCard(
+        title = overlayText(lang, "บิลด์หลัก: $myChampName", "Core build: $myChampName"),
+        summary =
+          adaptLine.ifBlank {
+            overlayText(lang, "ใส่ศัตรูหรือสแกน เพื่อปรับไอเทมแก้ทาง", "Add enemies or scan to adapt items.")
+          },
+        language = lang,
+        tag = "overlay_counter_summary_card",
+      )
     }
 
     // 3. 6-Slot Build Icon Row + Rune & Spell Badges + Inline 2-Line Tooltip
@@ -387,8 +365,8 @@ fun OverlayCounterBuildCard(
           ) {
             Text(
               text =
-                if (lang == AppLanguage.TH) "ไอเทมแนะนำ (แตะไอคอนดูเหตุผล)"
-                else "Counter Build (Tap icon)",
+                if (lang == AppLanguage.TH) "ไอเทมแนะนำ"
+                else "Counter build",
               style = MaterialTheme.typography.labelMedium,
               fontWeight = FontWeight.Bold,
               color = palette.primaryBright,
@@ -494,34 +472,16 @@ fun OverlayCounterBuildCard(
               else -> null
             }
           if (activeTitle != null) {
-            Surface(
-              shape = RoundedCornerShape(10.dp),
-              color = palette.surfaceHighest,
-              border = minimalSurfaceBorder(palette.primary),
-              modifier = Modifier.fillMaxWidth().testTag("overlay_counter_item_tooltip"),
-            ) {
-              Row(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.Top,
-                horizontalArrangement = Arrangement.SpaceBetween,
-              ) {
-                Column(modifier = Modifier.weight(1f)) {
-                  Text(
-                    text = activeTitle,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = palette.primaryBright,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                  )
-                  Text(
-                    text = inspectedNote,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = palette.textPrimary,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                  )
-                }
+            ExpandableOverlayCard(
+              title = activeTitle,
+              summary = inspectedNote,
+              language = lang,
+              accent = palette.primaryBright,
+              borderColor = palette.primary,
+              containerColor = palette.surfaceHighest,
+              tag = "overlay_counter_item_tooltip",
+              stateKey = "overlay_counter_tooltip_$activeTitle",
+              trailing = {
                 IconButton(
                   onClick = {
                     inspectedItem = null
@@ -532,13 +492,13 @@ fun OverlayCounterBuildCard(
                 ) {
                   Icon(
                     Icons.Default.Close,
-                    contentDescription = "Close tooltip",
+                    contentDescription = overlayText(lang, "ปิด", "Close"),
                     tint = palette.textMuted,
                     modifier = Modifier.size(14.dp),
                   )
                 }
-              }
-            }
+              },
+            )
           }
         }
       }
@@ -549,21 +509,25 @@ fun OverlayCounterBuildCard(
       draftReport != null &&
         (draftReport.laneCounterPicks.isNotEmpty() || draftReport.teamNeedPicks.isNotEmpty())
     ) {
-      Surface(
-        shape = RoundedCornerShape(14.dp),
-        color = palette.surfaceHigh,
-        border = minimalSurfaceBorder(SkillViolet),
-        modifier = Modifier.fillMaxWidth().testTag("overlay_counter_picks_card"),
-      ) {
-        Column(
-          modifier = Modifier.fillMaxWidth().padding(11.dp),
-          verticalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
+      val picksSummary =
+        draftReport.laneCounterPicks.firstOrNull()?.let { group ->
+          "${group.targetEnemy.displayName(lang)} ➔ " +
+            group.counters.take(3).joinToString(", ") { it.champion.displayName(lang) }
+        } ?: draftReport.teamNeedPicks.take(3).joinToString(", ") { it.champion.displayName(lang) }
+      ExpandableOverlayCard(
+        title = overlayText(lang, "ตัวแก้ทาง / เติมทีม", "Counters / team needs"),
+        summary = picksSummary,
+        language = lang,
+        accent = SkillViolet,
+        borderColor = SkillViolet,
+        containerColor = palette.surfaceHigh,
+        tag = "overlay_counter_picks_card",
+        expandedContent = {
           if (draftReport.laneCounterPicks.isNotEmpty()) {
             Text(
               text =
-                if (lang == AppLanguage.TH) "ตัวแก้ทางศัตรู (แยกตามเลน)"
-                else "Lane Counters",
+                if (lang == AppLanguage.TH) "แก้ทางตามเลน"
+                else "Lane counters",
               style = MaterialTheme.typography.labelMedium,
               fontWeight = FontWeight.Bold,
               color = ThreatCrimson,
@@ -586,7 +550,8 @@ fun OverlayCounterBuildCard(
                   style = MaterialTheme.typography.labelSmall,
                   fontWeight = FontWeight.Bold,
                   color = palette.primary,
-                  modifier = Modifier.width(38.dp),
+                  maxLines = 1,
+                  modifier = Modifier.widthIn(min = 34.dp),
                 )
                 ChampionCrestAvatar(champion = group.targetEnemy, size = 18.dp)
                 Text(
@@ -627,8 +592,8 @@ fun OverlayCounterBuildCard(
           if (draftReport.teamNeedPicks.isNotEmpty()) {
             Text(
               text =
-                if (lang == AppLanguage.TH) "ตัวทีมไฟต์ / เติมจุดที่ทีมขาด"
-                else "Teamfight & Missing-Role Picks",
+                if (lang == AppLanguage.TH) "เติมจุดที่ทีมขาด"
+                else "Team needs",
               style = MaterialTheme.typography.labelMedium,
               fontWeight = FontWeight.Bold,
               color = SkillViolet,
@@ -646,7 +611,7 @@ fun OverlayCounterBuildCard(
                     horizontalArrangement = Arrangement.spacedBy(5.dp),
                   ) {
                     ChampionCrestAvatar(champion = pick.champion, size = 20.dp)
-                    Column {
+                    Column(modifier = Modifier.widthIn(max = 180.dp)) {
                       Text(
                         text = pick.champion.displayName(lang),
                         style = MaterialTheme.typography.labelSmall,
@@ -657,7 +622,8 @@ fun OverlayCounterBuildCard(
                         text = pick.reason(lang),
                         style = MaterialTheme.typography.labelSmall,
                         color = SkillViolet,
-                        maxLines = 1,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
                       )
                     }
                   }
@@ -665,8 +631,8 @@ fun OverlayCounterBuildCard(
               }
             }
           }
-        }
-      }
+        },
+      )
     }
   }
 }

@@ -59,6 +59,7 @@ fun ExpandableOverlayCard(
   collapsedMaxLines: Int = 2,
   initiallyExpanded: Boolean = false,
   tag: String? = null,
+  stateKey: Any? = null,
   summaryTag: String? = null,
   leading: (@Composable RowScope.() -> Unit)? = null,
   trailing: (@Composable RowScope.() -> Unit)? = null,
@@ -67,7 +68,7 @@ fun ExpandableOverlayCard(
 ) {
   val palette = LocalRiftPalette.current
   val titleColor = accent ?: palette.primaryBright
-  var expanded by rememberSaveable(tag ?: title) { mutableStateOf(initiallyExpanded) }
+  var expanded by rememberSaveable(stateKey ?: tag ?: title) { mutableStateOf(initiallyExpanded) }
   var summaryOverflows by remember(summary) { mutableStateOf(false) }
   val canExpand = expanded || summaryOverflows || expandedContent != null
 

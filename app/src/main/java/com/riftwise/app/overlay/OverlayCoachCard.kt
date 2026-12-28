@@ -100,11 +100,9 @@ fun OverlayCoachCard(
   var showInlinePicker by remember { mutableStateOf(false) }
   var champQuery by remember { mutableStateOf("") }
   var askDraft by remember { mutableStateOf("") }
-  var expandFullText by remember { mutableStateOf(false) }
 
   val activeChamp = state.selectedChampion
   val primarySection = state.offlinePlaybook.firstOrNull()
-  val secondSection = state.offlinePlaybook.getOrNull(1)
 
   val spotlightTitle: String
   val spotlightBody: String
@@ -116,14 +114,14 @@ fun OverlayCoachCard(
       spotlightTitle =
         when (geminiState) {
           is GeminiUiState.Loading ->
-            if (lang == AppLanguage.TH) "กำลังวิเคราะห์คำถาม (${geminiState.modelLabel})..."
-            else "Analyzing (${geminiState.modelLabel})..."
+            if (lang == AppLanguage.TH) "กำลังคิด (${geminiState.modelLabel})..."
+            else "Thinking (${geminiState.modelLabel})..."
           is GeminiUiState.Streaming ->
-            if (lang == AppLanguage.TH) "AI โค้ชกำลังตอบ..." else "Streaming Coach..."
+            if (lang == AppLanguage.TH) "AI กำลังตอบ..." else "AI answering..."
           is GeminiUiState.Error ->
             if (lang == AppLanguage.TH) "เชื่อมต่อ AI ไม่สำเร็จ" else "AI Error"
           else ->
-            if (lang == AppLanguage.TH) "สรุปแผน AI โค้ช (3 บรรทัด)" else "AI Coach 3-Line Call"
+            if (lang == AppLanguage.TH) "AI โค้ช" else "AI Coach"
         }
       spotlightBody =
         when (geminiState) {
@@ -132,18 +130,18 @@ fun OverlayCoachCard(
           else ->
             latestAssistantReply?.takeIf { it.isNotBlank() }
               ?: primarySection?.body(lang)
-              ?: (if (lang == AppLanguage.TH) "แตะชิปด้านล่างเพื่อถามเทรดเลน ออกของ หรือทีมไฟต์"
-              else "Tap a quick prompt below for laning, build, or fight plan.")
+              ?: (if (lang == AppLanguage.TH) "แตะคำถามด้านล่าง: เลน ของ หรือทีมไฟต์"
+              else "Tap a prompt below: lane, build or fights.")
         }
     }
     2 -> {
       accentColor = AdvantageEmerald
       spotlightTitle =
         if (liveState.isAnalyzing) {
-          if (lang == AppLanguage.TH) "กำลังอ่านภาพเกมสด..." else "Analyzing live screen..."
+          if (lang == AppLanguage.TH) "กำลังอ่านภาพสด..." else "Reading live screen..."
         } else {
           liveState.analysis?.headline?.takeIf { it.isNotBlank() }
-            ?: if (lang == AppLanguage.TH) "Live Vision Coach (ไร้การบัง)" else "Live Vision Coach"
+            ?: if (lang == AppLanguage.TH) "โค้ชสด" else "Live Coach"
         }
       spotlightBody =
         liveState.errorMessage
@@ -159,9 +157,9 @@ fun OverlayCoachCard(
             ).joinToString("\n")
           }
           ?: if (lang == AppLanguage.TH) {
-            "กดสแกนสดเพื่อนับถอยหลังและซ่อน Bubble/แผง แล้วอ่านสถานการณ์หน้าจอให้อัตโนมัติ"
+            "กดสแกนสด ระบบซ่อนแผงแล้วอ่านเกมให้"
           } else {
-            "Tap Live Scan to countdown & hide overlays cleanly, then receive a 3-line callout."
+            "Tap Live Scan: overlay hides, then reads your game."
           }
     }
     else -> {
@@ -169,21 +167,20 @@ fun OverlayCoachCard(
       spotlightTitle =
         primarySection?.title(lang)
           ?: (activeChamp?.let { "${it.displayName(lang)} • ${if (lang == AppLanguage.TH) state.selectedLane.labelTh else state.selectedLane.labelEn}" }
-          ?: if (lang == AppLanguage.TH) "แผนเล่น 3 บรรทัด" else "3-Line Playbook")
+          ?: if (lang == AppLanguage.TH) "แผนเล่น" else "Playbook")
       val line1 = primarySection?.body(lang).orEmpty()
-      val line2 = secondSection?.body(lang).orEmpty()
       val line3 =
         state.enemyContext.firstOrNull()?.let { enemy ->
-          if (lang == AppLanguage.TH) "โฟกัสศัตรู: ระวัง ${enemy.displayName(lang)} ต้นเกมและเก็บสกิลหนี"
-          else "Target focus: respect ${enemy.displayName(lang)} spike and hold disengage"
+          if (lang == AppLanguage.TH) "ระวัง ${enemy.displayName(lang)} ต้นเกม เก็บสกิลหนีไว้"
+          else "Respect ${enemy.displayName(lang)} early; hold your escape"
         }.orEmpty()
       spotlightBody =
-        listOf(line1, line2, line3)
+        listOf(line1, line3)
           .filter { it.isNotBlank() }
           .joinToString("\n")
           .ifBlank {
-            if (lang == AppLanguage.TH) "เลือกแชมเปี้ยนด้านบนเพื่อดูแผนเล่น 3 บรรทัด"
-            else "Select a champion above for a 3-line tactical summary."
+            if (lang == AppLanguage.TH) "เลือกแชมเปี้ยนด้านบนเพื่อดูแผนเล่น"
+            else "Pick a champion above to see a plan."
           }
     }
   }
@@ -413,83 +410,72 @@ fun OverlayCoachCard(
       }
     }
 
-    // 2. 3-Line Tactical Spotlight Card (Respects Theme, Font & High-Contrast Settings)
-    Surface(
-      onClick = { expandFullText = !expandFullText },
-      shape = RoundedCornerShape(14.dp),
-      color = palette.surface,
-      border = minimalSurfaceBorder(accentColor, width = 1.4.dp),
-      modifier = Modifier.fillMaxWidth().testTag("overlay_coach_spotlight_card"),
-    ) {
-      Column(
-        modifier = Modifier.fillMaxWidth().padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(7.dp),
-      ) {
-        Row(
-          modifier = Modifier.fillMaxWidth(),
-          verticalAlignment = Alignment.CenterVertically,
-          horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-          Text(
-            text = spotlightTitle,
-            style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Bold,
-            color = accentColor,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-          )
-          if (subMode == 1 || subMode == 2) {
-            val isLive = subMode == 2
-            val activeModelId = if (isLive) selectedLiveModelId else selectedCoachModelId
-            val activeSpec = remember(activeModelId) { AiModelCatalog.findById(activeModelId) }
-            Surface(
-              onClick = {
-                val candidates =
-                  if (isLive) {
-                    listOf(AiModelCatalog.AUTO_MODEL_ID) +
-                      state.availableModels.filter { it.supportsVision }.map { it.id }
-                  } else {
-                    listOf(AiModelCatalog.AUTO_MODEL_ID) + state.availableModels.map { it.id }
-                  }.distinct()
-                val currentIdx = candidates.indexOf(activeModelId)
-                val nextIdx = if (currentIdx >= 0) (currentIdx + 1) % candidates.size else 0
-                val nextModelId = candidates[nextIdx]
-                if (isLive) onSelectLiveModel(nextModelId) else onSelectCoachModel(nextModelId)
-              },
-              shape = RoundedCornerShape(6.dp),
-              color = palette.surfaceHigh,
-              border = minimalSurfaceBorder(accentColor),
-              modifier = Modifier.testTag("overlay_model_switcher_chip"),
-            ) {
-              Text(
-                text = activeSpec.displayName.take(13),
-                style = MaterialTheme.typography.labelSmall,
-                color = accentColor,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-              )
-            }
+    // 2. Compact spotlight: title + 2-line summary, tap to expand in place (no clipped text)
+    ExpandableOverlayCard(
+      title = spotlightTitle,
+      summary = spotlightBody,
+      language = lang,
+      accent = accentColor,
+      borderWidth = 1.4.dp,
+      tag = "overlay_coach_spotlight_card",
+      summaryTag = "overlay_coach_spotlight_text",
+      stateKey = "overlay_coach_spotlight_$subMode",
+      trailing = {
+        if (subMode == 1 || subMode == 2) {
+          val isLive = subMode == 2
+          val activeModelId = if (isLive) selectedLiveModelId else selectedCoachModelId
+          val activeSpec = remember(activeModelId) { AiModelCatalog.findById(activeModelId) }
+          Surface(
+            onClick = {
+              val candidates =
+                if (isLive) {
+                  listOf(AiModelCatalog.AUTO_MODEL_ID) +
+                    state.availableModels.filter { it.supportsVision }.map { it.id }
+                } else {
+                  listOf(AiModelCatalog.AUTO_MODEL_ID) + state.availableModels.map { it.id }
+                }.distinct()
+              val currentIdx = candidates.indexOf(activeModelId)
+              val nextIdx = if (currentIdx >= 0) (currentIdx + 1) % candidates.size else 0
+              val nextModelId = candidates[nextIdx]
+              if (isLive) onSelectLiveModel(nextModelId) else onSelectCoachModel(nextModelId)
+            },
+            shape = RoundedCornerShape(6.dp),
+            color = palette.surfaceHigh,
+            border = minimalSurfaceBorder(accentColor),
+            modifier = Modifier.testTag("overlay_model_switcher_chip"),
+          ) {
+            Text(
+              text = activeSpec.displayName.take(13),
+              style = MaterialTheme.typography.labelSmall,
+              color = accentColor,
+              fontWeight = FontWeight.Bold,
+              maxLines = 1,
+              modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+            )
           }
-          if (state.enemyContext.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
-              state.enemyContext.take(3).forEach { enemy ->
-                Box(modifier = Modifier.border(1.dp, ThreatCrimson, CircleShape)) {
-                  ChampionCrestAvatar(champion = enemy, size = 18.dp)
-                }
+        }
+        if (state.enemyContext.isNotEmpty()) {
+          Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+            state.enemyContext.take(3).forEach { enemy ->
+              Box(modifier = Modifier.border(1.dp, ThreatCrimson, CircleShape)) {
+                ChampionCrestAvatar(champion = enemy, size = 18.dp)
               }
             }
           }
         }
+      },
+    )
 
-        val bodyStyle = MaterialTheme.typography.bodySmall
-        Text(
-          text = spotlightBody,
-          style = bodyStyle.copy(lineHeight = bodyStyle.fontSize * 1.42f),
-          color = palette.textPrimary,
-          maxLines = if (expandFullText) 12 else 3,
-          overflow = TextOverflow.Ellipsis,
-          modifier = Modifier.testTag("overlay_coach_spotlight_text"),
+    // 2.5 Remaining playbook sections as compact expandable cards (Guide mode only)
+    if (subMode == 0) {
+      state.offlinePlaybook.drop(1).take(4).forEachIndexed { idx, section ->
+        ExpandableOverlayCard(
+          title = section.title(lang),
+          summary = section.body(lang),
+          language = lang,
+          accent = palette.primary,
+          borderColor = null,
+          tag = "overlay_coach_playbook_${idx + 1}",
         )
       }
     }
@@ -575,14 +561,16 @@ fun OverlayCoachCard(
         Text(
           text =
             if (!isQuickCaptureActive) {
-              if (lang == AppLanguage.TH) "เปิดสิทธิ์จับภาพในแท็บ 'สแกน' ก่อน" else "Enable Capture in Scan Tab"
+              if (lang == AppLanguage.TH) "เปิดจับภาพที่แท็บสแกน" else "Enable capture in Scan"
             } else if (lang == AppLanguage.TH) {
-              "สแกนสด ${preferences.overlayCountdownSeconds.coerceAtLeast(1)} วิ (ซ่อนอัตโนมัติ)"
+              "สแกนสด ${preferences.overlayCountdownSeconds.coerceAtLeast(1)} วิ"
             } else {
-              "Live Clean Scan (${preferences.overlayCountdownSeconds.coerceAtLeast(1)}s)"
+              "Live scan ${preferences.overlayCountdownSeconds.coerceAtLeast(1)}s"
             },
           style = MaterialTheme.typography.labelMedium,
           fontWeight = FontWeight.Bold,
+          maxLines = 1,
+          overflow = TextOverflow.Ellipsis,
         )
       }
     } else {

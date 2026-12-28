@@ -388,8 +388,6 @@ fun OverlayScanCard(
               text = state.errorMessage,
               style = MaterialTheme.typography.bodySmall,
               color = ThreatCrimson,
-              maxLines = 3,
-              overflow = TextOverflow.Ellipsis,
             )
           }
           res != null -> {
@@ -422,9 +420,9 @@ fun OverlayScanCard(
             Text(
               text =
                 if (lang == AppLanguage.TH) {
-                  "ตัวหลัก: $myName ($laneTxt) — ซิงค์เข้าแก้ทาง/ไอเทม & AI โค้ชแล้ว"
+                  "ตัวหลัก: $myName ($laneTxt)"
                 } else {
-                  "Main: $myName ($laneTxt) — Synced to Counter & AI Coach"
+                  "Main: $myName ($laneTxt)"
                 },
               style = MaterialTheme.typography.bodySmall,
               color = palette.textPrimary,
@@ -436,18 +434,16 @@ fun OverlayScanCard(
             Text(
               text =
                 if (lang == AppLanguage.TH) {
-                  "1. กด 'สแกน $countdownSec วิ' ระบบจะพับแผงแล้วซ่อน Bubble อัตโนมัติ\n" +
-                    "2. แคปช่วง Champ Select, โหลดเกม หรือกด Tab ดูคะแนน\n" +
-                    "3. ส่งรายชื่อศัตรูเข้าแท็บ แก้ทาง/ของ และ AI โค้ช ทันที"
+                  "1. เลือกเลน แล้วกดสแกน (แผงจะซ่อนเอง)\n" +
+                    "2. แคปตอนเลือกตัว โหลดเกม หรือหน้าคะแนน\n" +
+                    "3. ตรวจเลน/ตัว แล้วกดยืนยัน"
                 } else {
-                  "1. Tap 'Scan ${countdownSec}s' to auto-hide Bubble & card cleanly\n" +
-                    "2. Capture Champ Select, Loading, or Tab Scoreboard\n" +
-                    "3. Syncs enemies directly into Counter Build & AI Coach"
+                  "1. Pick your lane, then scan (overlay hides)\n" +
+                    "2. Capture champ select, loading or scoreboard\n" +
+                    "3. Check lanes/champs, then confirm"
                 },
               style = MaterialTheme.typography.bodySmall,
               color = palette.textSecondary,
-              maxLines = 3,
-              overflow = TextOverflow.Ellipsis,
             )
           }
         }
