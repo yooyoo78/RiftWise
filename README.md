@@ -9,9 +9,18 @@
 
 ---
 
-## 📌 เวอร์ชันปัจจุบัน: v1.5.0 (versionCode 13)
+## 📌 เวอร์ชันปัจจุบัน: v1.5.1 (versionCode 14)
 * **เป้าหมายข้อมูลเกม:** Wild Rift Official Patch 7.3h
 * **ความต้องการระบบ:** Android 8.0 (API Level 26) ขึ้นไป, แนะนำ Android 10+
+
+### 📋 บันทึกการอัปเดตเวอร์ชัน v1.5.1 (Release Checklist)
+- [x] fix(overlay): keep AI quick-ask reachable and put See more inline with card title #by Hark
+- [x] feat(capture): lane picker before capture and confirm screen after scan #by Hark
+- [x] feat(overlay): add compact 1v5 tab reusing analyzer state #by Hark
+- [x] feat(overlay): expandable compact cards for Coach and Counter tabs #by Hark
+- [x] test(domain): lane resolution (user override, duplicates, unassigned) #by Hark
+- [x] feat(domain): pure lane resolution for scanned rosters #by Hark
+- [x] refactor(overlay): split tab cards into per-tab files + shared ExpandableOverlayCard #by Hark
 
 ### 📋 บันทึกการอัปเดตเวอร์ชัน v1.5.0 (Release Checklist)
 - [x] fix(ui): add missing Surface import in RiftCompanionApp

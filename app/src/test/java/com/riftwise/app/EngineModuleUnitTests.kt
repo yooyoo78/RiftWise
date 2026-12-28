@@ -1213,7 +1213,8 @@ class EngineModuleUnitTests {
         sizePreset = com.riftwise.app.data.model.OverlaySizePreset.LARGE,
       )
 
-    assertEquals(3, com.riftwise.app.data.model.OverlayHubTab.entries.size)
+    assertEquals(4, com.riftwise.app.data.model.OverlayHubTab.entries.size)
+    assertTrue(com.riftwise.app.data.model.OverlayHubTab.ONE_V_FIVE in com.riftwise.app.data.model.OverlayHubTab.entries)
     assertTrue(landscapeScan.isLandscape)
     assertTrue("Landscape corner card must stay <= 44% width", landscapeScan.widthDp <= 370)
     assertTrue("Landscape counter card must stay <= 44% width", landscapeCounter.widthDp <= 370)

@@ -245,7 +245,8 @@ enum class OverlayCornerAnchor(
 enum class OverlayHubTab(val id: String, val labelEn: String, val labelTh: String) {
   SCAN("scan", "Scan", "สแกน"),
   COACH("coach", "AI Coach", "AI โค้ช"),
-  COUNTER_BUILD("counter_build", "Counter", "แก้ทาง/ของ");
+  COUNTER_BUILD("counter_build", "Counter", "แก้ทาง/ของ"),
+  ONE_V_FIVE("one_v_five", "1v5", "1v5");
 
   fun displayLabel(lang: AppLanguage): String = if (lang == AppLanguage.TH) labelTh else labelEn
 }

@@ -22,6 +22,8 @@ data class ChampionScanMatchResult(
   val skippedUnpickedCount: Int,
   val unmatchedTokens: List<String>,
   val confidenceNote: String,
+  /** Lane the AI read from the screen for the user's slot; null when it could not tell. */
+  val aiDetectedLane: Lane? = null,
 )
 
 class ChampionScanMatcher {
@@ -99,8 +101,9 @@ class ChampionScanMatcher {
         else -> resolvedAllies.firstOrNull()
       }
 
+    val aiLane = parseLane(payload.detectedLane)
     val lane =
-      parseLane(payload.detectedLane)
+      aiLane
         ?: myChampion?.lanes?.firstOrNull()
         ?: Lane.MID
 
@@ -123,6 +126,7 @@ class ChampionScanMatcher {
       skippedUnpickedCount = maxOf(skippedCounter, inferredMissing),
       unmatchedTokens = unmatched.distinct(),
       confidenceNote = payload.confidenceNote,
+      aiDetectedLane = aiLane,
     )
   }
 

@@ -211,6 +211,8 @@ fun RiftCompanionApp(appContainer: AppContainer) {
   val overlayHubState by appContainer.overlayHubCoordinator.state.collectAsStateWithLifecycle()
   val openLiveCoachRequested by
     appContainer.quickScanCoordinator.openLiveCoachRequested.collectAsStateWithLifecycle()
+  val openAnalyzerRequested by
+    appContainer.quickScanCoordinator.openAnalyzerRequested.collectAsStateWithLifecycle()
 
   val context = LocalContext.current
   fun toggleOverlayHub(enable: Boolean, expandTab: OverlayHubTab? = null) {
@@ -286,6 +288,13 @@ fun RiftCompanionApp(appContainer: AppContainer) {
         if (openLiveCoachRequested) {
           appContainer.quickScanCoordinator.consumeOpenLiveCoachRequest()
           navigateTopLevel(NavRoutes.COACH)
+        }
+      }
+
+      LaunchedEffect(openAnalyzerRequested) {
+        if (openAnalyzerRequested) {
+          appContainer.quickScanCoordinator.consumeOpenAnalyzerRequest()
+          navigateTopLevel(NavRoutes.ANALYZER)
         }
       }
 

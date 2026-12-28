@@ -69,12 +69,14 @@ object OverlayRatioCalculator {
               OverlayHubTab.SCAN -> 64_000f
               OverlayHubTab.COACH -> 82_000f
               OverlayHubTab.COUNTER_BUILD -> 88_000f
+              OverlayHubTab.ONE_V_FIVE -> 88_000f
             }
           } else {
             when (activeTab) {
               OverlayHubTab.SCAN -> 74_000f
               OverlayHubTab.COACH -> 98_000f
               OverlayHubTab.COUNTER_BUILD -> 104_000f
+              OverlayHubTab.ONE_V_FIVE -> 104_000f
             }
           } * (scale * scale)
         val targetW = sqrt(baseArea * aspect).roundToInt()
@@ -318,12 +320,14 @@ object OverlayRatioCalculator {
         OverlayHubTab.SCAN -> 294 to 236
         OverlayHubTab.COACH -> 322 to 272
         OverlayHubTab.COUNTER_BUILD -> 332 to 284
+        OverlayHubTab.ONE_V_FIVE -> 332 to 284
       }
     } else {
       when (tab) {
         OverlayHubTab.SCAN -> 300 to 276
         OverlayHubTab.COACH -> 320 to if (hasChampionDetailOpen) 348 else 328
         OverlayHubTab.COUNTER_BUILD -> 326 to 340
+        OverlayHubTab.ONE_V_FIVE -> 326 to 340
       }
     }
 

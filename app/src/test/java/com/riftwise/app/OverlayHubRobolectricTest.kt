@@ -85,6 +85,7 @@ class OverlayHubRobolectricTest {
     composeRule.onNodeWithTag("overlay_tab_SCAN").assertIsDisplayed()
     composeRule.onNodeWithTag("overlay_tab_COACH").assertIsDisplayed()
     composeRule.onNodeWithTag("overlay_tab_COUNTER_BUILD").assertIsDisplayed()
+    composeRule.onNodeWithTag("overlay_tab_ONE_V_FIVE").assertIsDisplayed()
 
     // 2. Open inline Header Tuning Drawer, select bottom-left corner & small size, and persist
     composeRule.onNodeWithTag("overlay_header_tuning_button").assertIsDisplayed().performClick()
@@ -172,6 +173,13 @@ class OverlayHubRobolectricTest {
     composeRule.onNodeWithTag("overlay_counter_ask_coach_button").performClick()
     composeRule.waitForIdle()
     composeRule.onNodeWithTag("overlay_coach_card").assertIsDisplayed()
+
+    // 5. New compact 1v5 tab shows my champion header and the enemies from the preset
+    composeRule.onNodeWithTag("overlay_tab_ONE_V_FIVE").performClick()
+    composeRule.waitForIdle()
+    composeRule.onNodeWithTag("overlay_1v5_card").assertIsDisplayed()
+    composeRule.onNodeWithTag("overlay_1v5_header").assertIsDisplayed()
+    composeRule.onNodeWithTag("overlay_1v5_open_full").performScrollTo().assertIsDisplayed()
   }
 
   @Test

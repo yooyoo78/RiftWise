@@ -338,12 +338,22 @@ class QuickCaptureService : Service() {
             )
           }
           val res = outcome.result
+          val isThai =
+            runCatching { container.preferencesRepository.preferencesFlow.first().language }
+              .getOrNull() != com.riftwise.app.data.model.AppLanguage.EN
           val msg =
-            "พบฝั่งเรา ${res.allies.size} • ศัตรู ${res.enemies.size}" +
-              if (res.skippedUnpickedCount > 0) " (ข้ามช่องว่าง ${res.skippedUnpickedCount})" else ""
+            if (isThai) {
+              "พบฝั่งเรา ${res.allies.size} • ศัตรู ${res.enemies.size}" +
+                if (res.skippedUnpickedCount > 0) " (ข้ามช่องว่าง ${res.skippedUnpickedCount})" else ""
+            } else {
+              "Allies ${res.allies.size} • Enemies ${res.enemies.size}" +
+                if (res.skippedUnpickedCount > 0) " (skipped ${res.skippedUnpickedCount} empty)" else ""
+            }
           updateNotification(
-            title = "ส่งข้อมูลเข้า 1v5 / Draft / AI Coach แล้ว",
-            body = "$msg — แตะเพื่อเปิดดูวิเคราะห์ทันที",
+            title = if (isThai) "สแกนเสร็จ — ตรวจเลนแล้วกดยืนยัน" else "Scan done — check lanes, then confirm",
+            body =
+              if (isThai) "$msg — แตะเพื่อยืนยันก่อนส่งเข้า 1v5 / Draft / AI Coach"
+              else "$msg — tap to confirm before sending to 1v5 / Draft / AI Coach",
           )
         }
         is ScreenScanOutcome.Failure -> {
