@@ -287,7 +287,7 @@ class EngineModuleUnitTests {
     assertTrue(itemById.getValue("plated_steelcaps").statsSummaryEn.contains("+150 HP, +25 Armor"))
     assertTrue(itemById.getValue("mercurys_treads").statsSummaryEn.contains("+30% Tenacity"))
     assertFalse(itemById.getValue("berserkers_greaves").statsSummaryEn.contains("AD"))
-    assertTrue(itemById.getValue("berserkers_greaves").statsSummaryEn.contains("+35% Attack Speed"))
+    assertTrue(itemById.getValue("berserkers_greaves").statsSummaryEn.contains("+30% Attack Speed"))
     assertTrue(itemById.getValue("ionian_boots").statsSummaryEn.contains("+15 Ability Haste"))
 
     val champIds = seed.champions.map { it.id }.toSet()
