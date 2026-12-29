@@ -6,6 +6,7 @@ Usage:
                                          [--core-dir data-pack/core]
                                          [--wrai-dir data-pack/wrai]
                                          [--overrides tools/overrides/riot_official.json]
+                                         [--corrections tools/overrides/items_runes_corrections.json]
                                          [--assets-dest app/src/main/assets/data/patch_pack.json]
                                          [--pubkey tools/pack_public_key.pem]
                                          [--date YYYY-MM-DD]
@@ -29,6 +30,9 @@ import shutil
 import subprocess
 import sys
 import tempfile
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from audit_items_runes import apply_corrections, load_corrections  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -164,6 +168,11 @@ def main():
     ap.add_argument("--core-dir", default=os.path.join(ROOT, "data-pack", "core"))
     ap.add_argument("--wrai-dir", default=os.path.join(ROOT, "data-pack", "wrai"))
     ap.add_argument("--overrides", default=os.path.join(HERE, "overrides", "riot_official.json"))
+    ap.add_argument(
+        "--corrections",
+        default=os.path.join(HERE, "overrides", "items_runes_corrections.json"),
+        help="item/rune corrections applied before signing (see tools/audit_items_runes.py)",
+    )
     ap.add_argument("--assets-dest", default=os.path.join(ROOT, "app", "src", "main", "assets", "data", "patch_pack.json"))
     ap.add_argument("--key-file", default=os.environ.get("PACK_SIGNING_KEY_FILE", ""))
     ap.add_argument("--pubkey", default=os.path.join(HERE, "pack_public_key.pem"))
@@ -201,6 +210,10 @@ def main():
     if os.path.isfile(args.overrides):
         override_changes = apply_riot_overrides(new_pack.get("champions", []), load_json(args.overrides))
 
+    correction_changes = []
+    if args.corrections and os.path.isfile(args.corrections):
+        correction_changes = apply_corrections(new_pack, load_corrections(args.corrections))
+
     content_changed = canonical_content(new_pack) != canonical_content(old_pack)
     if not content_changed and not args.force:
         print(json.dumps({
@@ -226,6 +239,7 @@ def main():
             "newPatch": new_patch,
             "addedPatches": added_patches,
             "overrideChanges": override_changes,
+            "itemRuneCorrections": len(correction_changes),
         }, ensure_ascii=False))
         return
 
@@ -268,6 +282,7 @@ def main():
         "newPatch": new_patch,
         "addedPatches": added_patches,
         "overrideChanges": override_changes,
+        "itemRuneCorrections": len(correction_changes),
     }, ensure_ascii=False))
 
 
