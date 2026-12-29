@@ -1048,7 +1048,7 @@ Source: WrTrueMeta (https://wrtruemeta.com)
 
 Source: Riot 7.3: Dagger price 500 -> 400, Attack Speed 15% -> 12%
 
-Note: Confirmed by Riot 7.3 (price and stat); no change needed.
+Note: Confirmed by Riot 7.3 (price and stat).
 
 ### Immortal Shieldbow (`immortal_shieldbow`)
 
