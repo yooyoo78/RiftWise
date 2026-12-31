@@ -10,6 +10,9 @@ ensuring builds do not stall waiting for manual updates.
 """
 import argparse, datetime, json, os, re, subprocess, sys, urllib.request
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import riot_patch_notes  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 
@@ -56,6 +59,10 @@ def detect_riot_patch(known_patches_file):
 
 
 def fetch_article_details(url, patch_ver):
+    """Parse the official article into headline/summary/changes; never raises.
+
+    The curated override (tools/overrides/patch_notes/<ver>.json) is applied by the caller and wins.
+    """
     details = {
         "summaryEn": f"Official Wild Rift patch {patch_ver} notes and balance updates.",
         "summaryTh": f"อัปเดตสมดุลแชมเปียน ไอเทม และระบบเกมในแพตช์ {patch_ver} ตามประกาศทางการของ Riot Games",
@@ -67,36 +74,58 @@ def fetch_article_details(url, patch_ver):
         return details
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (RiftWise patch sync)"})
-        html = urllib.request.urlopen(req, timeout=15).read().decode("utf-8", "replace")
-        m_desc = re.search(r'<meta\s+name=["\']description["\']\s+content=["\']([^"\']+)["\']', html, re.I)
-        if m_desc and m_desc.group(1).strip():
-            desc = m_desc.group(1).strip()
-            details["summaryEn"] = desc
-            first_clause = desc.split(".")[0].strip()
-            if first_clause:
-                details["headlineEn"] = f"Patch {patch_ver}: {first_clause}"
-        champs_found = []
-        for m in re.finditer(r'<h[234][^>]*>([A-Za-z0-9\'\s\.\-]+)</h[234]>', html):
-            h = m.group(1).strip()
-            if 2 < len(h) < 25 and h.isupper() and not any(w in h for w in [
-                "GAME", "UPDATES", "PATCH", "NOTES", "CONTENT", "REMINDER", "SYSTEM", "SKIN", "TABLE", "RELATED", "SOCIAL"
-            ]):
-                cname = h.title()
-                if cname not in champs_found:
-                    champs_found.append(cname)
-        if champs_found:
-            details["changes"] = [
-                {
-                    "targetName": c,
-                    "changeType": "ADJUST",
-                    "detailEn": f"{c} balance adjustments in patch {patch_ver}.",
-                    "detailTh": f"ปรับสมดุล {c} ในแพตช์ {patch_ver}"
-                }
-                for c in champs_found
-            ]
-    except Exception:
-        pass
+        html = urllib.request.urlopen(req, timeout=30).read().decode("utf-8", "replace")
+        parsed = riot_patch_notes.details_from_article(html, patch_ver)
+        for k in ("headlineEn", "headlineTh", "summaryEn", "summaryTh"):
+            if parsed.get(k):
+                details[k] = parsed[k]
+        details["changes"] = parsed.get("changes", [])
+        print(f"Parsed {len(details['changes'])} change(s) from {url}")
+    except Exception as e:  # noqa: BLE001
+        print(f"::warning::Could not parse Riot patch article {url}: {e}")
     return details
+
+
+def needs_refresh(entry, override):
+    """An existing entry is rebuilt when it has no change list, or when a curated override differs."""
+    if override:
+        return riot_patch_notes.apply_override(entry, override) != entry
+    return not entry.get("changes")
+
+
+def refresh_existing(paths, version):
+    """Fill in / correct an existing patches.json entry (e.g. 7.3i was added with changes: [])."""
+    override = riot_patch_notes.load_override(version)
+    touched = 0
+    fetched = None
+    for path in paths:
+        doc = load_json(path) if os.path.isfile(path) else None
+        if not doc or not isinstance(doc.get("patches"), list):
+            continue
+        for i, entry in enumerate(doc["patches"]):
+            if entry.get("version") != version or not needs_refresh(entry, override):
+                continue
+            new_entry = dict(entry)
+            if not entry.get("changes") and not (override and override.get("changes")):
+                if fetched is None:
+                    fetched = fetch_article_details(entry.get("sourceUrl", ""), version)
+                if fetched.get("changes"):
+                    for k in ("headlineEn", "headlineTh", "summaryEn", "summaryTh", "changes"):
+                        new_entry[k] = fetched[k]
+            new_entry = riot_patch_notes.apply_override(new_entry, override)
+            if new_entry != entry:
+                doc["patches"][i] = new_entry
+                save_json(path, doc)
+                touched += 1
+                print(f"Refreshed patch {version} details in {path} ({len(new_entry.get('changes', []))} change(s)).")
+    return touched
+
+
+def newest_known(path):
+    doc = load_json(path) or {}
+    vs = [p.get("version", "") for p in doc.get("patches", []) if isinstance(p, dict)]
+    key = lambda v: tuple(int(x) if x.isdigit() else x for x in re.findall(r"\d+|[a-z]", v))  # noqa: E731
+    return max(vs, key=key) if vs else ""
 
 
 def main():
@@ -117,7 +146,11 @@ def main():
             riot_url = detected.get("url", "")
             pub_date = (detected.get("publishDate") or "").split("T")[0]
         else:
-            print("No newer Riot patch detected. Everything up to date.")
+            print("No newer Riot patch detected.")
+            known = newest_known(target_ref)
+            if known:
+                n = refresh_existing(list(dict.fromkeys([dw_patches, args.root_patches])), known)
+                print(f"Patch {known}: {'refreshed' if n else 'details already complete'}.")
             sys.exit(0)
 
     if not target_patch:
@@ -132,6 +165,7 @@ def main():
 
     print(f"Syncing patch {target_patch} ({pub_date}) from {riot_url}...")
     details = fetch_article_details(riot_url, target_patch)
+    override = riot_patch_notes.load_override(target_patch)
 
     entry = {
         "version": target_patch,
@@ -144,6 +178,10 @@ def main():
         "changes": details["changes"],
         "sourceUrl": riot_url
     }
+    entry = riot_patch_notes.apply_override(entry, override)
+    if not entry["changes"]:
+        print(f"::warning::Patch {target_patch} has an empty change list. Add tools/overrides/patch_notes/{target_patch}.json "
+              "or fix the article parser (tools/riot_patch_notes.py).")
 
     modified_count = 0
     for path in (dw_patches, args.root_patches):
@@ -161,6 +199,7 @@ def main():
         print(f"Successfully prepended patch {target_patch} into {path}")
         modified_count += 1
 
+    modified_count += refresh_existing(list(dict.fromkeys([dw_patches, args.root_patches])), target_patch)
     print(f"Done syncing patch {target_patch}. Modified {modified_count} file(s).")
 
 

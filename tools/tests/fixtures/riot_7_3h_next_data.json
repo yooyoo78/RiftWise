@@ -1,0 +1,462 @@
+{
+ "props": {
+  "pageProps": {
+   "page": {
+    "blades": [
+     {
+      "title": "Wild Rift Patch Notes 7.3h",
+      "description": {
+       "type": "html",
+       "body": "This patch brings champion and item balance changes alongside a nerf to Teleport to make early advantages in Baron lane more meaningful."
+      },
+      "publishDate": "2026-12-09T10:00:00.000Z",
+      "category": {
+       "machineName": "game_updates",
+       "title": "Game Updates",
+       "action": {
+        "type": "weblink",
+        "payload": {
+         "url": "/en-us/news/game-updates/"
+        }
+       },
+       "description": "The definitive source on all updates coming to the game."
+      },
+      "type": "articleMasthead"
+     },
+     {
+      "richText": {
+       "type": "html",
+       "body": "<p>We're back with another round of balance changes! This patch, we're giving some love to champions who have been struggling to find their footing, toning down a few overperformers, and making some adjustments to Teleport to make your time in Baron lane more impactful.</p><p>See you on the Rift!</p><p><i>Reminder: content will be released throughout the patch.</i></p>"
+      },
+      "type": "articleRichText"
+     },
+     {
+      "title": "Champion",
+      "characters": [
+       {
+        "character": {
+         "name": "TRYNDAMERE",
+         "role": {
+          "label": "FIGHTER",
+          "roles": [
+           {
+            "id": "FIGHTER",
+            "name": "FIGHTER"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>Tryndamere is still having a rough time in lane. We're improving his sustain and Fury generation to help him hold his own during the laning phase.</p>"
+        },
+        "changes": [
+         {
+          "title": "Bloodlust",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Cooldown: 12s → 10.5s</li></ul>"
+          }
+         },
+         {
+          "title": "Spinning Slash",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Fury Gained per Enemy Hit: 2 → 4</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "FIZZ",
+         "role": {
+          "label": "ASSASSIN/MAGE",
+          "roles": [
+           {
+            "id": "ASSASSIN",
+            "name": "ASSASSIN"
+           },
+           {
+            "id": "MAGE",
+            "name": "MAGE"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>Fizz has been struggling both in the jungle and in lane. We're giving him a few buffs to help him get through the laning phase and deal more consistent damage without having to snowball early.</p>"
+        },
+        "changes": [
+         {
+          "title": "Base Stats",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Base Armor: 30 → 34</li></ul>"
+          }
+         },
+         {
+          "title": "Rending Wave",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Cooldown: 10/9.5/9/8.5s → 8/7/6/5s</li></ul>"
+          }
+         },
+         {
+          "title": "Chum the Waters",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Base Damage: 150/250/350 ~ 300/400/500 (Based on Distance) → 175/275/375 ~350/450/550 (Based on Distance)</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "VIEGO",
+         "role": {
+          "label": "ASSASSIN",
+          "roles": [
+           {
+            "id": "ASSASSIN",
+            "name": "ASSASSIN"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>Viego is still struggling in the jungle, so we're giving him a straightforward buff to help him out.</p>"
+        },
+        "changes": [
+         {
+          "title": "Base Stats",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Base Attack Damage: 60 → 64</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "LULU",
+         "role": {
+          "label": "SUPPORT/MAGE",
+          "roles": [
+           {
+            "id": "SUPPORT",
+            "name": "SUPPORT"
+           },
+           {
+            "id": "MAGE",
+            "name": "MAGE"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>Lulu hasn't been performing too well lately, so we're giving her more poke power in lane and allowing her to protect her allies more often in the late game.</p>"
+        },
+        "changes": [
+         {
+          "title": "Glitterlance",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Damage: 50 / 85 / 120 / 155 + 30% Ability Power → 60 / 105 / 150 / 195 + 50% Ability Power</li></ul>"
+          }
+         },
+         {
+          "title": "Whimsy",
+          "description": {
+           "type": "html",
+           "body": "<ul><li><meta><span style=\"background-color:transparent;font-family:Arial,sans-serif;font-size:11pt;font-style:normal;font-variant:normal;font-weight:400;text-decoration:none;vertical-align:baseline;white-space:pre-wrap;\">Projectile Speed: 12 → 16</span></li></ul>"
+          }
+         },
+         {
+          "title": "Help, Pix!",
+          "description": {
+           "type": "html",
+           "body": "<ul><li><meta><span style=\"background-color:transparent;font-family:Arial,sans-serif;font-size:11pt;font-style:normal;font-variant:normal;font-weight:400;text-decoration:none;vertical-align:baseline;white-space:pre-wrap;\">Cooldown: 10 / 10 / 10 / 10s → 10 / 9.5 / 9 / 8.5s</span></li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "TRISTANA",
+         "role": {
+          "label": "MARKSMAN",
+          "roles": [
+           {
+            "id": "MARKSMAN",
+            "name": "MARKSMAN"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>Tristana is a powerhouse in the late game, but getting there can be a struggle. We're increasing her base attack range to give her more power in the early and mid game. In exchange, we're slightly reducing her Attack Damage growth, which is currently well ahead of other marksmen.</p>"
+        },
+        "changes": [
+         {
+          "title": "Base Stats",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Base Attack Range: 5.45 → 5.75</li><li>Attack Damage per Level: 5 → 4.5</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "YUNARA",
+         "role": {
+          "label": "MARKSMAN",
+          "roles": [
+           {
+            "id": "MARKSMAN",
+            "name": "MARKSMAN"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>Yunara has been struggling since the system-wide Attack Speed nerfs, so we're giving her a few buffs to help her bounce back.</p>"
+        },
+        "changes": [
+         {
+          "title": "Vow of the First Lands",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Bonus Damage on Critical Strike: 8% → 10%</li></ul>"
+          }
+         },
+         {
+          "title": "Cultivation of Spirit",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Attack Speed: 25% / 35% / 45% / 55% → 30% / 40% / 50% / 60%</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "NASUS",
+         "role": {
+          "label": "FIGHTER/TANK",
+          "roles": [
+           {
+            "id": "FIGHTER",
+            "name": "FIGHTER"
+           },
+           {
+            "id": "TANK",
+            "name": "TANK"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>Nasus's scaling has been falling behind, so we're doubling down on what makes him Nasus: stacking up his Siphoning Strike and growing stronger as the game goes on.</p>"
+        },
+        "changes": [
+         {
+          "title": "Siphoning Strike",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Stacks: 5 → 6</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "HWEI",
+         "role": {
+          "label": "MAGE/SUPPORT",
+          "roles": [
+           {
+            "id": "MAGE",
+            "name": "MAGE"
+           },
+           {
+            "id": "SUPPORT",
+            "name": "SUPPORT"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>We're toning down Hwei's oppressive laning power by limiting how frequently he can cast his spells early on and giving his opponents more opportunities to punish his mistakes.</p>"
+        },
+        "changes": [
+         {
+          "title": "Base Stats",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Base Health: 630 → 600</li><li>Base Mana Regen: 12 → 10</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "VLADIMIR",
+         "role": {
+          "label": "MAGE",
+          "roles": [
+           {
+            "id": "MAGE",
+            "name": "MAGE"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>Vladimir has been a little too good at shrugging off pressure and taking over games in the late game, so we're toning down his power.</p>"
+        },
+        "changes": [
+         {
+          "title": "Base Stats",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Base Armor: 37 → 34</li></ul>"
+          }
+         },
+         {
+          "title": "Tides of Blood",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Max Health Damage Ratio: 3% → 2%</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "NOCTURNE",
+         "role": {
+          "label": "FIGHTER/ASSASSIN",
+          "roles": [
+           {
+            "id": "FIGHTER",
+            "name": "FIGHTER"
+           },
+           {
+            "id": "ASSASSIN",
+            "name": "ASSASSIN"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>Nocturne's win and ban rates are still on the high side, so we're toning down his ability to chase down enemies and snowball, giving his prey a little more breathing room.</p>"
+        },
+        "changes": [
+         {
+          "title": "Base Stats",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Base Attack Damage: 54 → 56</li><li>Attack Damage per Level: 5 → 4</li></ul>"
+          }
+         },
+         {
+          "title": "Shroud of Darkness",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Slow: 20% / 25% / 30% / 35% → 20% at all levels</li></ul>"
+          }
+         },
+         {
+          "title": "Paranoia",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Bonus Attack Damage Ratio: 120% → 110%</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "REK'SAI",
+         "role": {
+          "label": "FIGHTER/TANK",
+          "roles": [
+           {
+            "id": "FIGHTER",
+            "name": "FIGHTER"
+           },
+           {
+            "id": "TANK",
+            "name": "TANK"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>We're giving Rek'Sai some love across the board, improving her mobility, sustain, and damage output. We're also giving her more time before her Fury decays, allowing her to better maintain her Fury between fights.</p>"
+        },
+        "changes": [
+         {
+          "title": "Base Stats",
+          "description": {
+           "type": "html",
+           "body": "<ul><li><meta><span style=\"background-color:transparent;font-family:Arial,sans-serif;font-size:11pt;font-style:normal;font-variant:normal;font-weight:400;text-decoration:none;vertical-align:baseline;white-space:pre-wrap;\">Movement Speed: 3.45 → 3.5</span></li><li><span style=\"background-color:transparent;font-family:Arial,sans-serif;font-size:11pt;font-style:normal;font-variant:normal;font-weight:400;text-decoration:none;vertical-align:baseline;white-space:pre-wrap;\">Attack Speed per Level: 0.1 → 0.2</span></li></ul>"
+          }
+         },
+         {
+          "title": "Fury of the Xer'Sai",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Healing: 9% ~ 18% (based on level) → 10% ~ 21% (based on level)</li><li>Out-of-Combat Fury Decay: 5s → 10s</li></ul>"
+          }
+         },
+         {
+          "title": "Queen's Wrath (Unburrowed)",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Cooldown: 4 / 3.5 / 3 / 2.5s → 3.5 / 3 / 2.5 / 2s</li><li>Attack Speed: 35% → 40%</li></ul>"
+          }
+         },
+         {
+          "title": "Prey Seeker (Burrowed)​",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Damage: 55 / 90 / 125 / 160 + 25% bonus Attack Damage → 55 / 95 / 135 / 175 + 30% bonus Attack Damage<br>&nbsp;</li></ul>"
+          }
+         },
+         {
+          "title": "Void Rush",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Damage: 150 / 250 / 350 + 100% bonus Attack Damage + 15% / 17.5% / 20% of the target's Max Health → 175 / 275 / 375 + 110% bonus Attack Damage + 15% / 20% / 25% of the target's Max Health</li></ul>"
+          }
+         }
+        ]
+       }
+      ],
+      "type": "characterChanges"
+     },
+     {
+      "richText": {
+       "type": "html",
+       "body": "<h3><strong>Items</strong></h3><h4>Blade of the Ruined King</h4><p>Blade of the Ruined King has been underperforming on melee champions, so we're giving it a boost to make it a more appealing item choice for them.</p><p>Ruined Strikes</p><ul><li>Melee Damage: 8% → 9%</li></ul><h4>Fated Ashes</h4><p>We're toning down Fated Ashes so it isn't the go-to item for maximizing your Ability Power.</p><p>Base Stats</p><ul><li>Price: 900 → 800</li><li>Ability Power: 40 → 30</li></ul><h3><strong>Spells</strong></h3><h4>Teleport</h4><p>Since Teleport became a summoner spell, the laning phase in Baron lane has become less impactful, as the losing side can easily use multiple Teleports to relieve laning pressure and mitigate the threat of tower dives. We're nerfing Teleport to make Baron laners' laning skills more important.</p><ul><li>Cooldown: 150s → 180s</li></ul><h3><strong>Battlefield</strong></h3><h4>Bounty System</h4><p>The bounty system is giving teams that are behind too much of a boost, so we're scaling it back.</p><ul><li>Positive Bounty / Neutral State:<ul><li>Gold from minions, monsters, support items, Smite, and similar sources needed to add 1 gold to the bounty: 25 → 30</li><li>Gold from kills and assists needed to add 1 gold to the bounty: 3.5 → 4</li></ul></li><li>Raised the thresholds for all bounty tiers.</li></ul><h3>AAA ARAM</h3><h1>Mysterious Easter Egg Update</h1><p>A new Easter egg will be available after the update across all Adventure Modes. Stay tuned! If you'd prefer not to encounter it, simply select \"Prefer Not to Encounter\" in the updated Easter Egg Collection to disable it. (Wait, why is the title of this announcement so big?)</p><h4>Champion Balance Changes</h4><p>We're gradually lowering the highest damage reduction modifiers to bring champions' in-game performance closer to expectations. We're also exploring more champion balance changes tailored to the Howling Abyss.</p><p>The following changes apply only to AAA ARAM.</p><p>Bard - Season-Exclusive Changes</p><ul><li>Bonus Attack Range: 100 → 75</li><li>Meep Recharge Cooldown Reduction per Basic Attack: 2s → 1s</li></ul><h5>Aatrox</h5><ul><li>Damage Taken: 75% → 85%</li></ul><h5>Lee Sin</h5><ul><li>Damage Taken: 70% → 80%</li></ul><h5>Kha'Zix</h5><ul><li>Damage Taken: 70% → 80%</li><li>Ability Cooldown: 100% → 90%</li></ul><h5>Evelynn</h5><ul><li>Damage Dealt: 105% → 110%</li><li>Damage Taken: 70% → 80%</li></ul><h2>SYSTEM CHANGES</h2><h3>Skin VFX Improvements</h3><h4>Warwick</h4><p>Updated the visual effects for Warwick's 3rd ability across all skins.</p><ol><li>Warwick builds energy when he casts his 3rd ability. Once fully charged, releasing the ability can fear nearby enemies.</li><li>When Warwick activates the second cast of his 3rd ability and gains damage reduction, his body becomes enveloped in energy.</li></ol><h4>Vayne</h4><p>Updated Vayne's basic attack visual effects across all skins.</p><ol><li>Adjusted the starting position of basic attack projectiles.</li><li>Improved the timing of basic attack visual effects.</li></ol>"
+      },
+      "type": "articleRichText"
+     }
+    ]
+   }
+  }
+ }
+}

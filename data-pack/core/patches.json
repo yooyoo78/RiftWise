@@ -4,12 +4,79 @@
     {
       "version": "7.3i",
       "releaseDate": "2026-12-23",
-      "headlineEn": "Patch 7.3i: We’re tuning Fizz and Ezreal, giving Kayle a boost to her late-game power, and making a few item adjustments in this patch!",
-      "headlineTh": "แพตช์ 7.3i: อัปเดตสมดุลทางการจาก Riot Games",
-      "summaryEn": "We’re tuning Fizz and Ezreal, giving Kayle a boost to her late-game power, and making a few item adjustments in this patch!",
-      "summaryTh": "อัปเดตสมดุลแชมเปียน ไอเทม และระบบเกมในแพตช์ 7.3i ตามประกาศทางการของ Riot Games",
+      "headlineEn": "Patch 7.3i: Fizz nerf, Ezreal AD/AP scaling shift, Kayle, Seraphine, Diana, Milio, Ziggs & Alistar buffs; Stormsurge, Radiant Virtue & Knight's Vow nerfs",
+      "headlineTh": "แพตช์ 7.3i: เนิร์ฟ Fizz • ปรับสเกล Ezreal • บัฟ Kayle, Seraphine, Diana, Milio, Ziggs, Alistar • เนิร์ฟ Stormsurge, Radiant Virtue และ Knight's Vow",
+      "summaryEn": "Fizz deals less damage to monsters, Ezreal shifts Mystic Shot AD scaling into AP and a faster, harder-hitting Essence Flux, and Kayle gets more attack range at levels 5 and 13. Milio, Ziggs, Seraphine, Alistar and Diana are buffed, while Stormsurge goes back to 2900 gold and Radiant Virtue and Knight's Vow are toned down.",
+      "summaryTh": "Fizz ทำดาเมจใส่มอนสเตอร์น้อยลง Ezreal ย้ายสเกล AD ของ Q ไปเป็น AP และได้ E ที่คูลดาวน์สั้นลงพร้อมดาเมจมากขึ้น Kayle ได้ระยะโจมตีเพิ่มตอนเลเวล 5 และ 13 ส่วน Milio, Ziggs, Seraphine, Alistar และ Diana ได้รับบัฟ ฝั่งไอเทม Stormsurge กลับไปราคา 2900 ทอง และเนิร์ฟ Radiant Virtue กับ Knight's Vow",
       "sourceLabel": "Official Wild Rift Patch 7.3i Notes (wildrift.leagueoflegends.com, 2026-12-23)",
-      "changes": [],
+      "changes": [
+        {
+          "targetName": "Fizz",
+          "changeType": "NERF",
+          "detailEn": "Seastone Trident damage to monsters 100% → 85%.",
+          "detailTh": "Seastone Trident ดาเมจใส่มอนสเตอร์ 100% → 85%"
+        },
+        {
+          "targetName": "Ezreal",
+          "changeType": "ADJUST",
+          "detailEn": "Mystic Shot damage 25/55/85/115 + 135% AD + 30% AP → 25/55/85/115 + 125% AD + 40% AP; Essence Flux cooldown 10s → 7s; Essence Flux damage 80/155/230/305 + 60% bonus AD + 75/80/85/90% AP → 80/155/230/305 + 85% bonus AD + 90% AP.",
+          "detailTh": "Mystic Shot ดาเมจ 25/55/85/115 + 135% AD + 30% AP → 25/55/85/115 + 125% AD + 40% AP, Essence Flux คูลดาวน์ 10 → 7 วิ, Essence Flux ดาเมจ 80/155/230/305 + 60% โบนัส AD + 75/80/85/90% AP → 80/155/230/305 + 85% โบนัส AD + 90% AP"
+        },
+        {
+          "targetName": "Kayle",
+          "changeType": "BUFF",
+          "detailEn": "Divine Ascent attack range from level 5 onward 525 → 550; from level 13 onward 575 → 600.",
+          "detailTh": "Divine Ascent ระยะโจมตีตั้งแต่เลเวล 5 จาก 525 → 550 และตั้งแต่เลเวล 13 จาก 575 → 600"
+        },
+        {
+          "targetName": "Milio",
+          "changeType": "BUFF",
+          "detailEn": "Warm Hugs shield AP ratio 30% AP → 40% AP.",
+          "detailTh": "Warm Hugs สเกล AP ของโล่ 30% AP → 40% AP"
+        },
+        {
+          "targetName": "Ziggs",
+          "changeType": "BUFF",
+          "detailEn": "Armor per level 4 → 5.",
+          "detailTh": "เกราะต่อเลเวล 4 → 5"
+        },
+        {
+          "targetName": "Seraphine",
+          "changeType": "BUFF",
+          "detailEn": "High Note cooldown 11/9/7/5s → 9/8/7/6s; High Note damage 60/75/90/105 + 45% AP → 60/85/110/135 + 45% AP; Beat Drop slow duration 1s → 1.2s.",
+          "detailTh": "High Note คูลดาวน์ 11/9/7/5 → 9/8/7/6 วิ, High Note ดาเมจ 60/75/90/105 + 45% AP → 60/85/110/135 + 45% AP, Beat Drop ระยะเวลาสโลว์ 1 → 1.2 วิ"
+        },
+        {
+          "targetName": "Alistar",
+          "changeType": "BUFF",
+          "detailEn": "Movement Speed 3.4 → 3.45; Triumphant Roar self-healing 27–160 → 30–226 (based on level); healing for allies 54–320 → 45–339 (based on level).",
+          "detailTh": "ความเร็วเคลื่อนที่ 3.4 → 3.45, Triumphant Roar ฮีลตัวเอง 27–160 → 30–226 (ตามเลเวล), ฮีลเพื่อนร่วมทีม 54–320 → 45–339 (ตามเลเวล)"
+        },
+        {
+          "targetName": "Diana",
+          "changeType": "BUFF",
+          "detailEn": "Pale Cascade base shield 50/70/90/110 → 50/80/110/140.",
+          "detailTh": "Pale Cascade โล่พื้นฐาน 50/70/90/110 → 50/80/110/140"
+        },
+        {
+          "targetName": "Stormsurge",
+          "changeType": "NERF",
+          "detailEn": "Price 2800 → 2900 (previous price reduction reverted).",
+          "detailTh": "ราคา 2800 → 2900 (ยกเลิกการลดราคารอบก่อน)"
+        },
+        {
+          "targetName": "Radiant Virtue",
+          "changeType": "NERF",
+          "detailEn": "Guiding Light healing per second 2.5% max Health → 2% max Health.",
+          "detailTh": "Guiding Light ฮีลต่อวินาที 2.5% → 2% ของเลือดสูงสุด"
+        },
+        {
+          "targetName": "Knight's Vow",
+          "changeType": "NERF",
+          "detailEn": "Sacrifice damage redirected 12% → 10%.",
+          "detailTh": "Sacrifice ดาเมจที่รับแทนเพื่อน 12% → 10%"
+        }
+      ],
       "sourceUrl": "https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3i"
     },
     {

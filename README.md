@@ -10,7 +10,7 @@
 ---
 
 ## 📌 เวอร์ชันปัจจุบัน: v1.5.1 (versionCode 14)
-* **เป้าหมายข้อมูลเกม:** Wild Rift Official Patch 7.3h
+* **เป้าหมายข้อมูลเกม:** Wild Rift Official Patch 7.3i
 * **ความต้องการระบบ:** Android 8.0 (API Level 26) ขึ้นไป, แนะนำ Android 10+
 
 ### 📋 บันทึกการอัปเดตเวอร์ชัน v1.5.1 (Release Checklist)

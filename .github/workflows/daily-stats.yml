@@ -111,8 +111,17 @@ jobs:
         run: |
           python3 tools/validate_pack.py --wrai data-pack/wrai
 
+      - name: Update README patch number from the pack
+        id: readme
+        run: |
+          set -euo pipefail
+          OUT=$(python3 tools/update_readme_patch.py --pack data-pack/wrai/patch_pack.json --readme README.md)
+          echo "README patch sync: $OUT"
+          CHANGED=$(python3 -c 'import json,sys; print("true" if json.loads(sys.argv[1]).get("changed") else "false")' "$OUT")
+          echo "changed=$CHANGED" >> "$GITHUB_OUTPUT"
+
       - name: Commit and push updated data files
-        if: steps.build_pack.outputs.updated == 'true' || steps.meta_diff.outputs.changed == 'true'
+        if: steps.build_pack.outputs.updated == 'true' || steps.meta_diff.outputs.changed == 'true' || steps.readme.outputs.changed == 'true'
         env:
           PACK_UPDATED: ${{ steps.build_pack.outputs.updated }}
           NEW_VER: ${{ steps.build_pack.outputs.new_version }}
@@ -121,13 +130,15 @@ jobs:
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data-pack/core/patches.json tools/overrides/riot_official.json data-pack/wrai/manifest.json data-pack/wrai/patch_pack.json app/src/main/assets/data/patch_pack.json
+          git add data-pack/core/patches.json tools/overrides/riot_official.json data-pack/wrai/manifest.json data-pack/wrai/patch_pack.json app/src/main/assets/data/patch_pack.json README.md
           if git diff --cached --quiet; then
             echo "No staged changes to commit."
             exit 0
           fi
           if [ "$PACK_UPDATED" = "true" ]; then
             MSG="chore(data): standalone signed OTA pack #$NEW_VER (Patch $NEW_PATCH)"
+          elif git diff --cached --quiet -- data-pack/core/patches.json tools/overrides/riot_official.json; then
+            MSG="docs(readme): sync game data patch number"
           else
             MSG="chore(data): sync Riot patch metadata and official overrides"
           fi
@@ -158,3 +169,11 @@ jobs:
               echo "Closed issue #$ISSUE_NUM for patch $NEW_PATCH"
             fi
           fi
+
+      - name: Fail loud if the published patch details are incomplete
+        if: always()
+        run: |
+          # Runs after the commit so data still ships, but turns the run red when the active patch
+          # has no change list, a placeholder Thai headline, or a stale sourceLabel. Fix by adding
+          # tools/overrides/patch_notes/<patch>.json (or improving tools/riot_patch_notes.py) and rerun.
+          python3 tools/check_patch_notes.py --pack data-pack/wrai/patch_pack.json
