@@ -64,40 +64,40 @@ fun Modifier.drawerEdgeSwipe(
           }
         }
       }
-    }
-    .pointerInput(edgeWidth, openThreshold) {
-      awaitEachGesture {
-        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
-        val isRtl = layoutDirection == LayoutDirection.Rtl
-        val edgePx = edgeWidth.toPx()
-        if (!isEdgeDown(down.position.x, size.width.toFloat(), edgePx, isRtl)) {
-          return@awaitEachGesture
-        }
-        val thresholdPx = maxOf(openThreshold.toPx(), viewConfiguration.touchSlop)
-        var total = Offset.Zero
-        while (true) {
-          val event = awaitPointerEvent(PointerEventPass.Initial)
-          val change = event.changes.firstOrNull { it.id == down.id } ?: break
-          if (!change.pressed) break
-          total += change.positionChange()
-          val inward = if (isRtl) -total.x else total.x
-          if (abs(total.y) > viewConfiguration.touchSlop && abs(total.y) > abs(inward)) {
-            break // vertical scroll: leave it to the content
-          }
-          if (inward < -viewConfiguration.touchSlop) break // dragging outward: not ours
-          if (inward > thresholdPx && inward > abs(total.y) * 1.5f) {
-            change.consume()
-            onOpen()
-            // Swallow the rest of this gesture so content underneath doesn't also react.
-            while (true) {
-              val rest = awaitPointerEvent(PointerEventPass.Initial)
-              rest.changes.forEach { it.consume() }
-              if (rest.changes.none { it.pressed }) break
+        .pointerInput(edgeWidth, openThreshold, layoutDirection) {
+          val isRtl = layoutDirection == LayoutDirection.Rtl
+          awaitEachGesture {
+            val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            val edgePx = edgeWidth.toPx()
+            if (!isEdgeDown(down.position.x, size.width.toFloat(), edgePx, isRtl)) {
+              return@awaitEachGesture
             }
-            break
+            val thresholdPx = maxOf(openThreshold.toPx(), viewConfiguration.touchSlop)
+            var total = Offset.Zero
+            while (true) {
+              val event = awaitPointerEvent(PointerEventPass.Initial)
+              val change = event.changes.firstOrNull { it.id == down.id } ?: break
+              if (!change.pressed) break
+              total += change.positionChange()
+              val inward = if (isRtl) -total.x else total.x
+              if (abs(total.y) > viewConfiguration.touchSlop && abs(total.y) > abs(inward)) {
+                break // vertical scroll: leave it to the content
+              }
+              if (inward < -viewConfiguration.touchSlop) break // dragging outward: not ours
+              if (inward > thresholdPx && inward > abs(total.y) * 1.5f) {
+                change.consume()
+                onOpen()
+                // Swallow the rest of this gesture so content underneath doesn't also react.
+                while (true) {
+                  val rest = awaitPointerEvent(PointerEventPass.Initial)
+                  rest.changes.forEach { it.consume() }
+                  if (rest.changes.none { it.pressed }) break
+                }
+                break
+              }
+            }
           }
         }
-      }
     }
 }
 
