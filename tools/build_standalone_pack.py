@@ -33,6 +33,7 @@ import tempfile
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from audit_items_runes import apply_corrections, load_corrections  # noqa: E402
+import riot_patch_notes  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -92,7 +93,7 @@ def sign_bytes(data, key_file):
         return base64.b64encode(open(sig_path, "rb").read()).decode("ascii")
 
 
-def merge_patch_notes(existing_notes, core_patches):
+def merge_patch_notes(existing_notes, core_patches, overrides_dir=riot_patch_notes.OVERRIDES_DIR):
     by_ver = {}
     order = []
     for item in existing_notes or []:
@@ -105,6 +106,17 @@ def merge_patch_notes(existing_notes, core_patches):
     for item in core_patches or []:
         ver = str(item.get("version", "")).strip()
         if not ver:
+            continue
+        if ver in by_ver:
+            # The pack already has this version. Earlier builds copied it once and never looked again, so
+            # a patch first synced with an empty change list (7.3i, pack #25) stayed empty forever. Take the
+            # filled-in core entry when the pack copy has no changes.
+            existing = by_ver[ver]
+            if not existing.get("changes") and item.get("changes"):
+                for k in ("headlineEn", "headlineTh", "summaryEn", "summaryTh", "sourceLabel", "releaseDate"):
+                    if item.get(k):
+                        existing[k] = item[k]
+                existing["changes"] = copy.deepcopy(item["changes"])
             continue
         if ver not in by_ver:
             entry = {
@@ -121,6 +133,11 @@ def merge_patch_notes(existing_notes, core_patches):
             by_ver[ver] = entry
             order.append(ver)
             added_versions.append(ver)
+
+    for ver, entry in by_ver.items():
+        override = riot_patch_notes.load_override(ver, overrides_dir) if overrides_dir else None
+        if override:
+            by_ver[ver] = riot_patch_notes.apply_override(entry, override)
 
     sorted_vers = sorted(by_ver.keys(), key=patch_sort_key, reverse=True)
     newest_ver = sorted_vers[0] if sorted_vers else ""
@@ -154,6 +171,26 @@ def apply_riot_overrides(champions, overrides_doc):
         if changed:
             touched += 1
     return touched
+
+
+PATCH_IN_LABEL = re.compile(r"Patch \d+\.\d+[a-z]?")
+
+
+def refresh_source_label(label, patch_version):
+    """Keep the pack's top-level sourceLabel on the current patch (it said "Patch 7.3h" in the 7.3i pack)."""
+    label = str(label or "").strip()
+    if not patch_version:
+        return label
+    if not label:
+        return f"Wild Rift Patch {patch_version} OTA Pack • official Riot patch notes"
+    if PATCH_IN_LABEL.search(label):
+        return PATCH_IN_LABEL.sub(f"Patch {patch_version}", label, count=1)
+    return f"Wild Rift Patch {patch_version} OTA Pack • {label}"
+
+
+def active_note(pack):
+    notes = pack.get("patchNotes") or []
+    return next((n for n in notes if n.get("isActive")), notes[0] if notes else None)
 
 
 def canonical_content(pack):
@@ -206,6 +243,17 @@ def main():
         if newest_ver and patch_sort_key(newest_ver) >= patch_sort_key(old_patch):
             new_pack["patchVersion"] = newest_ver
 
+    new_pack["sourceLabel"] = refresh_source_label(new_pack.get("sourceLabel"), new_pack.get("patchVersion"))
+
+    active = active_note(new_pack)
+    active_notes_empty = bool(active) and not active.get("changes")
+    if active_notes_empty:
+        print(
+            f"::warning::Active patch {active.get('version')} has an empty change list in patchNotes. "
+            f"Add tools/overrides/patch_notes/{active.get('version')}.json or fix tools/riot_patch_notes.py.",
+            file=sys.stderr,
+        )
+
     override_changes = 0
     if os.path.isfile(args.overrides):
         override_changes = apply_riot_overrides(new_pack.get("champions", []), load_json(args.overrides))
@@ -221,6 +269,7 @@ def main():
             "reason": "up_to_date",
             "currentVersion": old_version,
             "patchVersion": old_patch,
+            "activePatchNotesEmpty": active_notes_empty,
         }, ensure_ascii=False))
         return
 
@@ -240,6 +289,8 @@ def main():
             "addedPatches": added_patches,
             "overrideChanges": override_changes,
             "itemRuneCorrections": len(correction_changes),
+            "activePatchNotesEmpty": active_notes_empty,
+            "activePatchChanges": len((active or {}).get("changes") or []),
         }, ensure_ascii=False))
         return
 
@@ -283,6 +334,8 @@ def main():
         "addedPatches": added_patches,
         "overrideChanges": override_changes,
         "itemRuneCorrections": len(correction_changes),
+        "activePatchNotesEmpty": active_notes_empty,
+        "activePatchChanges": len((active or {}).get("changes") or []),
     }, ensure_ascii=False))
 
 

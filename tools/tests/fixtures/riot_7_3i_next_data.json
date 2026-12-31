@@ -1,0 +1,315 @@
+{
+ "props": {
+  "pageProps": {
+   "page": {
+    "blades": [
+     {
+      "title": "Wild Rift Patch Notes 7.3i",
+      "description": {
+       "type": "html",
+       "body": "We’re tuning Fizz and Ezreal, giving Kayle a boost to her late-game power, and making a few item adjustments in this patch!"
+      },
+      "publishDate": "2026-12-23T10:00:00.000Z",
+      "category": {
+       "machineName": "game_updates",
+       "title": "Game Updates",
+       "action": {
+        "type": "weblink",
+        "payload": {
+         "url": "/en-us/news/game-updates/"
+        }
+       },
+       "description": "The definitive source on all updates coming to the game."
+      },
+      "type": "articleMasthead"
+     },
+     {
+      "richText": {
+       "type": "html",
+       "body": "<p>We're making a splash with some balance changes! This patch, we're reining in a few overperformers, giving some familiar faces a little love, and tuning items to keep teamfights in check. See you on the Rift!</p><p><i>Reminder: content will be released throughout the patch.</i></p>"
+      },
+      "type": "articleRichText"
+     },
+     {
+      "title": "CHAMPIONS",
+      "characters": [
+       {
+        "character": {
+         "name": "FIZZ",
+         "role": {
+          "label": "ASSASSIN/MAGE",
+          "roles": [
+           {
+            "id": "ASSASSIN",
+            "name": "ASSASSIN"
+           },
+           {
+            "id": "MAGE",
+            "name": "MAGE"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>We’re happy to see Fizz making a splash in the jungle again, but he’s making a few too many waves. We’re toning down his power without taking this playstyle off the table.</p>"
+        },
+        "changes": [
+         {
+          "title": "Seastone Trident",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Damage to Monsters: 100% → 85%</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "EZREAL",
+         "role": {
+          "label": "MARKSMAN/MAGE",
+          "roles": [
+           {
+            "id": "MARKSMAN",
+            "name": "MARKSMAN"
+           },
+           {
+            "id": "MAGE",
+            "name": "MAGE"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>Ezreal’s Attack Damage-heavy builds have been dominating this patch. We’re redistributing some of the Attack Damage scaling from Mystic Shot to his other abilities to reward skillful combos, landing your abilities, and dealing sustained damage in extended fights rather than relying on raw Attack Damage to burst down your opponents.</p>"
+        },
+        "changes": [
+         {
+          "title": "Mystic Shot",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Damage: 25/55/85/115 + 135% Attack Damage + 30% Ability Power → 25/55/85/115 + 125% Attack Damage + 40% Ability Power</li></ul>"
+          }
+         },
+         {
+          "title": "Essence Flux",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Cooldown: 10s → 7s</li><li>Damage: 80/155/230/305 + 60% bonus Attack Damage + 75%/80%/85%/90% Ability Power → 80/155/230/305 + 85% bonus Attack Damage + 90% Ability Power<br>&nbsp;</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "KAYLE",
+         "role": {
+          "label": "FIGHTER/SUPPORT",
+          "roles": [
+           {
+            "id": "FIGHTER",
+            "name": "FIGHTER"
+           },
+           {
+            "id": "SUPPORT",
+            "name": "SUPPORT"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>Kayle struggles to hold her own against fighters early on and falls behind marksmen in both damage and kiting in the late game. We’re strengthening her scaling to ensure that ascending to her final form feels worth the wait.</p>"
+        },
+        "changes": [
+         {
+          "title": "Divine Ascent",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Attack Range from level 5 onward: 525 → 550</li><li>Attack Range from level 13 onward: 575 → 600</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "MILIO",
+         "role": {
+          "label": "SUPPORT/MAGE",
+          "roles": [
+           {
+            "id": "SUPPORT",
+            "name": "SUPPORT"
+           },
+           {
+            "id": "MAGE",
+            "name": "MAGE"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>Milio’s flame has been burning a little less brightly since our last round of support item nerfs, so we’re giving him some of his power back.</p>"
+        },
+        "changes": [
+         {
+          "title": "Warm Hugs",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Shield Ability Power ratio: 30% Ability Power → 40% Ability Power</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "ZIGGS",
+         "role": {
+          "label": "MAGE",
+          "roles": [
+           {
+            "id": "MAGE",
+            "name": "MAGE"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>Ziggs has been having a blast dishing out damage, but struggles to survive against assassins and fighters in the late game. We’re giving his durability a boost so he can stick around a little longer.</p>"
+        },
+        "changes": [
+         {
+          "title": "Base Stats",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Armor per Level: 4 → 5</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "SERAPHINE",
+         "role": {
+          "label": "MAGE/SUPPORT",
+          "roles": [
+           {
+            "id": "MAGE",
+            "name": "MAGE"
+           },
+           {
+            "id": "SUPPORT",
+            "name": "SUPPORT"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>Seraphine’s been struggling to hit the right notes for a while, so we’re giving her a boost to her poke and ability to chase down enemies.</p>"
+        },
+        "changes": [
+         {
+          "title": "High Note",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Cooldown: 11/9/7/5s → 9/8/7/6s</li><li>Damage: 60/75/90/105 + 45% Ability Power → 60/85/110/135 + 45% Ability Power</li></ul>"
+          }
+         },
+         {
+          "title": "Beat Drop",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Slow Duration: 1s → 1.2s</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "ALISTAR",
+         "role": {
+          "label": "TANK/SUPPORT",
+          "roles": [
+           {
+            "id": "TANK",
+            "name": "TANK"
+           },
+           {
+            "id": "SUPPORT",
+            "name": "SUPPORT"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>We’re giving Alistar some more muscle by improving his ability to close the gap on enemies and beefing up his sustain during the laning phase.</p>"
+        },
+        "changes": [
+         {
+          "title": "Base Stats",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Movement Speed: 3.4 → 3.45</li></ul>"
+          }
+         },
+         {
+          "title": "Triumphant Roar",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Self-healing: 27–160 (based on level) → 30–226 (based on level)</li><li>Healing for allies: 54–320 (based on level) → 45–339 (based on level)</li></ul>"
+          }
+         }
+        ]
+       },
+       {
+        "character": {
+         "name": "DIANA",
+         "role": {
+          "label": "FIGHTER/MAGE",
+          "roles": [
+           {
+            "id": "FIGHTER",
+            "name": "FIGHTER"
+           },
+           {
+            "id": "MAGE",
+            "name": "MAGE"
+           }
+          ]
+         }
+        },
+        "summary": {
+         "type": "html",
+         "body": "<p>Diana’s been a little eclipsed by her competition in both lane trades and teamfights, so we’re boosting her survivability to help her stay in the fray longer.</p>"
+        },
+        "changes": [
+         {
+          "title": "Pale Cascade",
+          "description": {
+           "type": "html",
+           "body": "<ul><li>Base Shield: 50/70/90/110 → 50/80/110/140</li></ul>"
+          }
+         }
+        ]
+       }
+      ],
+      "type": "characterChanges"
+     },
+     {
+      "richText": {
+       "type": "html",
+       "body": "<h2>Items</h2><h4>Stormsurge</h4><p>Stormsurge has become a go-to pick for too many champions, enabling even those who don't typically excel at early-game burst to one-shot their opponents. We're reverting its previous price reduction to bring its power back in line.</p><p>Base Stats</p><ul><li>Price: 2800 → 2900</li></ul><h4>Radiant Virtue</h4><p>Radiant Virtue is packing a little too much power in teamfights, especially in the late game. We're toning it down to give opposing teams more room to fight back.</p><p>Guiding Light</p><ul><li>Healing per Second: 2.5% Max Health → 2% Max Health</li></ul><h4>Knight's Vow</h4><p><br>Knight's Vow is keeping marksmen a little too safe, so we're dialing back its protective power to give their opponents more opportunities to take them down.</p><p>Sacrifice</p><ul><li>Damage Redirected: 12% → 10%</li></ul>"
+      },
+      "type": "articleRichText"
+     }
+    ]
+   }
+  }
+ }
+}
