@@ -120,7 +120,8 @@ fun GameHubDrawerSheet(
                 ) {
                   Column(modifier = Modifier.weight(1f)) {
                     Text(
-                      text = "All Assist by WR-AI",
+                      text = "RiftWise",
+                      modifier = Modifier.testTag("drawer_brand_title"),
                       style = MaterialTheme.typography.titleMedium,
                       fontWeight = FontWeight.Bold,
                       color = palette.textPrimary,

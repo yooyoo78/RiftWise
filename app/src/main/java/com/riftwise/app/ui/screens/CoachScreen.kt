@@ -814,7 +814,7 @@ fun CoachScreen(
                     AdviceSpotlightCard(
                       cardId = "gemini_welcome",
                       accentColor = palette.secondary,
-                      badgeText = "WR-AI COACH • PATCH ${state.activePatchVersion}",
+                      badgeText = "RIFTWISE COACH • PATCH ${state.activePatchVersion}",
                       title =
                         if (lang == AppLanguage.TH) "พร้อมวิเคราะห์แมตช์อัปให้คุณทันที"
                         else "Ready for Live Matchup Coaching",
@@ -855,7 +855,7 @@ fun CoachScreen(
                     }
                   } else {
                     val activeModelBadge =
-                      msg.modelLabel.ifBlank { "WR-AI COACH" } +
+                      msg.modelLabel.ifBlank { "RIFTWISE COACH" } +
                         if (msg.isFallbackUsed) " (Fallback)" else ""
                     AdviceSpotlightCard(
                       cardId = msg.id,
@@ -899,7 +899,7 @@ fun CoachScreen(
                             modifier = Modifier.size(18.dp),
                             strokeWidth = 2.dp,
                           )
-                          val modelHint = geminiState.modelLabel.takeIf { it.isNotBlank() } ?: "WR-AI Coach"
+                          val modelHint = geminiState.modelLabel.takeIf { it.isNotBlank() } ?: "RiftWise Coach"
                           Text(
                             text =
                               if (lang == AppLanguage.TH) "กำลังวิเคราะห์คำแนะนำ ($modelHint)..."

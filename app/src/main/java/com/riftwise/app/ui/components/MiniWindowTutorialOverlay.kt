@@ -321,7 +321,7 @@ fun MiniWindowTutorialOverlay(
                       verticalArrangement = Arrangement.Center,
                     ) {
                       Text(
-                        text = "WR-AI Mini",
+                        text = "RiftWise Mini",
                         style = MaterialTheme.typography.labelMedium,
                         fontWeight = FontWeight.Bold,
                         color = palette.primaryBright,
