@@ -9,9 +9,26 @@
 
 ---
 
-## 📌 เวอร์ชันปัจจุบัน: v1.5.1 (versionCode 14)
+## 📌 เวอร์ชันปัจจุบัน: v1.5.2 (versionCode 15)
 * **เป้าหมายข้อมูลเกม:** Wild Rift Official Patch 7.3i
 * **ความต้องการระบบ:** Android 8.0 (API Level 26) ขึ้นไป, แนะนำ Android 10+
+
+### 📋 บันทึกการอัปเดตเวอร์ชัน v1.5.2 (Release Checklist)
+- [x] Merge pull request #9 from yooyoo78/feat/rebrand-riftwise-drawer-swipe
+- [x] fix(ui): read layout direction from composition in drawer edge swipe #by Hark
+- [x] feat(ui): rebrand user-visible WR-AI text to RiftWise and open drawer by edge swipe #by Hark
+- [x] chore(data): standalone signed OTA pack #27 (Patch 7.3i)
+- [x] Clean up version log and remove outdated release notes
+- [x] Merge pull request #8 from yooyoo78/fix/items-ingame-check
+- [x] fix(data): match 5 items to in-game tooltips (Hullbreaker MS stat, Horizon Focus range, core items) #by Hark
+- [x] chore(data): standalone signed OTA pack #26 (Patch 7.3i)
+- [x] Merge pull request #7 from yooyoo78/fix/patch-info-sync
+- [x] fix(data): fill Patch 7.3i details (11 changes) in core + bundled pack, README to 7.3i #by Hark
+- [x] ci(patch): sync README patch number, fail loud on empty patch details, run Python patch checks #by Hark
+- [x] fix(tools): parse official Riot patch notes into changes, refresh empty patches, derive pack sourceLabel #by Hark
+- [x] chore(data): standalone signed OTA pack #25 (Patch 7.3i)
+- [x] Merge pull request #6 from yooyoo78/fix/data-items-runes
+- [x] fix(data): emit full corrected item entries so the 7.3f seed gets 7.3i values #by Hark
 
 ### 📋 บันทึกการอัปเดตเวอร์ชัน v1.5.1 (Release Checklist)
 - [x] fix(overlay): keep AI quick-ask reachable and put See more inline with card title #by Hark

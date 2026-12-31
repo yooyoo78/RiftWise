@@ -12,8 +12,8 @@ android {
     applicationId = "com.riftwise.app"
     minSdk = 26
     targetSdk = 36
-    versionCode = providers.gradleProperty("versionCode").orNull?.toIntOrNull() ?: 14
-    versionName = providers.gradleProperty("versionName").orNull ?: "1.5.1"
+    versionCode = providers.gradleProperty("versionCode").orNull?.toIntOrNull() ?: 15
+    versionName = providers.gradleProperty("versionName").orNull ?: "1.5.2"
   }
 
   signingConfigs {
