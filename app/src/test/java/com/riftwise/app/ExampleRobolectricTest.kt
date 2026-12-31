@@ -6,6 +6,12 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertIsNotDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
@@ -1322,6 +1328,66 @@ class ExampleRobolectricTest {
     composeTestRule.activityRule.scenario.moveToState(Lifecycle.State.STARTED)
     composeTestRule.waitForIdle()
     composeTestRule.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("drawer_command_center_card").assertIsNotDisplayed()
+  }
+
+  @Test
+  fun `drawer header shows RiftWise brand instead of All Assist by WR-AI`() {
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("topbar_drawer_button").assertIsDisplayed().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule
+      .onNodeWithTag("drawer_brand_title")
+      .assertIsDisplayed()
+      .assertTextEquals("RiftWise")
+    composeTestRule.onAllNodesWithText("All Assist", substring = true).assertCountEquals(0)
+    composeTestRule.onAllNodesWithText("WR-AI", substring = true).assertCountEquals(0)
+  }
+
+  @Test
+  fun `drawer opens by swiping from start edge and closes on scrim tap`() {
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("drawer_command_center_card").assertDoesNotExist()
+
+    composeTestRule.onNodeWithTag("main_scaffold").performTouchInput {
+      swipe(
+        start = Offset(2f, centerY),
+        end = Offset(width * 0.6f, centerY),
+        durationMillis = 300,
+      )
+    }
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("drawer_command_center_card").assertIsDisplayed()
+
+    composeTestRule.onNodeWithTag("main_scaffold").performTouchInput {
+      click(Offset(width - 8f, centerY))
+    }
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("drawer_command_center_card").assertIsNotDisplayed()
+  }
+
+  @Test
+  fun `swipe starting away from the start edge does not open drawer`() {
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("main_scaffold").performTouchInput {
+      swipe(
+        start = Offset(width * 0.4f, centerY),
+        end = Offset(width * 0.95f, centerY),
+        durationMillis = 300,
+      )
+    }
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("drawer_command_center_card").assertDoesNotExist()
+  }
+
+  @Test
+  fun `back press closes open drawer`() {
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("topbar_drawer_button").assertIsDisplayed().performClick()
+    composeTestRule.waitForIdle()
+    composeTestRule.onNodeWithTag("drawer_command_center_card").assertIsDisplayed()
+    composeTestRule.activityRule.scenario.onActivity { it.onBackPressedDispatcher.onBackPressed() }
     composeTestRule.waitForIdle()
     composeTestRule.onNodeWithTag("drawer_command_center_card").assertIsNotDisplayed()
   }

@@ -84,7 +84,7 @@ class QuickCaptureService : Service() {
         }
         AppContainer.getInstance(applicationContext).touchSessionActivity()
         promoteToForeground(
-          title = "WR-AI Quick Capture พร้อมใช้งาน",
+          title = "RiftWise Quick Capture พร้อมใช้งาน",
           body = "เปิดเกม Wild Rift แล้วกด 'แคป & สแกน' เพื่อส่งเข้า 1v5, Draft, Live Coach อัตโนมัติ",
         )
         startMediaProjection(resultCode, resultData)

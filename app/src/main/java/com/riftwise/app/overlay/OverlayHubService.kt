@@ -1043,9 +1043,9 @@ class OverlayHubService : Service(), OverlayVisibilityDelegate {
     val isTh = latestPrefs.language == com.riftwise.app.data.model.AppLanguage.TH
     val title =
       if (isHidden) {
-        if (isTh) "WR-AI Bubble (ซ่อนอยู่เบื้องหลัง)" else "WR-AI Bubble (Hidden in background)"
+        if (isTh) "RiftWise Bubble (ซ่อนอยู่เบื้องหลัง)" else "RiftWise Bubble (Hidden in background)"
       } else {
-        if (isTh) "WR-AI Bubble Card (3 แท็บ)" else "WR-AI Bubble Card (3 Tabs)"
+        if (isTh) "RiftWise Bubble Card (3 แท็บ)" else "RiftWise Bubble Card (3 Tabs)"
       }
     val text =
       if (isHidden) {

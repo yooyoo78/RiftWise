@@ -71,7 +71,7 @@ class ExternalAiProvidersClient(
 
           if (spec.provider == AiProviderId.OPENROUTER) {
             reqBuilder.addHeader("HTTP-Referer", "https://wr-ai.companion.local")
-            reqBuilder.addHeader("X-Title", "WR-AI Tactical Coach")
+            reqBuilder.addHeader("X-Title", "RiftWise Tactical Coach")
           }
 
           httpClient.newCall(reqBuilder.build()).execute().use { response ->
@@ -253,7 +253,7 @@ class ExternalAiProvidersClient(
 
           if (spec.provider == AiProviderId.OPENROUTER) {
             reqBuilder.addHeader("HTTP-Referer", "https://wr-ai.companion.local")
-            reqBuilder.addHeader("X-Title", "WR-AI Tactical Coach")
+            reqBuilder.addHeader("X-Title", "RiftWise Tactical Coach")
           }
 
           val request = reqBuilder.build()

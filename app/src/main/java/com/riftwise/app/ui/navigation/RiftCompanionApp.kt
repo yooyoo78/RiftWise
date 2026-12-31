@@ -79,6 +79,7 @@ import com.riftwise.app.overlay.LiveCaptureConsumer
 import com.riftwise.app.overlay.OverlayActionBridge
 import com.riftwise.app.overlay.OverlayHubService
 import com.riftwise.app.ui.components.GameHubDrawerSheet
+import com.riftwise.app.ui.components.drawerEdgeSwipe
 import com.riftwise.app.ui.components.LiveVersionCheckSheet
 import com.riftwise.app.ui.components.LocalOverlayContainerMode
 import com.riftwise.app.ui.components.MiniWindowTutorialOverlay
@@ -316,7 +317,10 @@ fun RiftCompanionApp(appContainer: AppContainer) {
         }
       }
 
-      BackHandler(enabled = drawerState.isOpen) {
+      val drawerVisible =
+        drawerState.isOpen || drawerState.targetValue == DrawerValue.Open
+
+      BackHandler(enabled = drawerVisible) {
         closeDrawerSafely()
       }
 
@@ -341,7 +345,10 @@ fun RiftCompanionApp(appContainer: AppContainer) {
       Box(modifier = Modifier.fillMaxSize().clipToBounds()) {
       ModalNavigationDrawer(
         drawerState = drawerState,
-        gesturesEnabled = false,
+        // Drawer-level drag/scrim gestures are only live while the drawer is shown, so the
+        // whole-screen drawer drag never competes with pagers, sliders or horizontal lists.
+        // Opening by swipe is handled by the start-edge strip on the Scaffold (drawerEdgeSwipe).
+        gesturesEnabled = drawerVisible,
         scrimColor = Color.Black.copy(alpha = 0.52f),
         drawerContent = {
           if (
@@ -383,7 +390,15 @@ fun RiftCompanionApp(appContainer: AppContainer) {
       ) {
       val inOverlayContainer = LocalOverlayContainerMode.current
       Scaffold(
-        modifier = Modifier.fillMaxSize(),
+        modifier =
+          Modifier.fillMaxSize()
+            .testTag("main_scaffold")
+            .drawerEdgeSwipe(
+              enabled = showChrome && !inOverlayContainer,
+              onOpen = {
+                if (!drawerState.isOpen) drawerScope.launch { drawerState.open() }
+              },
+            ),
         contentWindowInsets =
           if (showChrome && !inOverlayContainer) WindowInsets.safeDrawing
           else WindowInsets(0, 0, 0, 0),
