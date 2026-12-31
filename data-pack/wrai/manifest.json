@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "patchVersion": "7.3i",
-  "packVersion": 26,
-  "releaseDate": "2026-12-31",
+  "packVersion": 27,
+  "releaseDate": "2027-01-01",
   "notesEn": "Wild Rift 7.3i: official patch notes synced standalone by RiftWise.",
   "notesTh": "Wild Rift 7.3i: อัปเดตแพตช์ทางการแบบ standalone โดย RiftWise",
   "packFileName": "patch_pack.json",
-  "packSha256": "4ae2e783dbf2867d5f2c1e8d7aa58689e698b13d28e9b921890988da3c44301a",
-  "packSignatureBase64": "MEYCIQCjwbohOefwrHJ7FzLOhp+bh9VnVxaYBcWkg6sAdN9mcAIhAIqTeLbmc6oAGXon55ibEC34l3GEVvJvoskZOvkRnfTU"
+  "packSha256": "ee1e0ead340648ca2683b5bc7d7f168974505b65319965a2b9e2f1a298c4c431",
+  "packSignatureBase64": "MEQCIDktPDLuwUhYX7XVuTj7UbznNeDMODm3Q1U6i8pB241SAiAAxxAD5+gqH3ceqwsUsqgvcb/7YPy1UpJ/HCwPJS1TSQ=="
 }
