@@ -34,6 +34,12 @@ jobs:
             fi
           done < <(find app/src -name "*.kt" -print0)
 
+      - name: Patch data checks (Python)
+        run: |
+          python3 -m unittest discover -s tools/tests -v
+          python3 tools/check_patch_notes.py --pack app/src/main/assets/data/patch_pack.json
+          python3 tools/update_readme_patch.py --check --pack app/src/main/assets/data/patch_pack.json
+
       - name: Run Unit Tests, Lint & Assemble Debug
         run: ./gradlew testDebugUnitTest lintDebug assembleDebug
 
